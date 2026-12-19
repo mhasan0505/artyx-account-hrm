@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from '@prisma/client'
 import { Pool } from 'pg'
@@ -7,31 +8,46 @@ export const DATABASE_UNAVAILABLE_MESSAGE =
 
 const PRISMA_CLIENT_VERSION = '2026-ceo-cap-table-v1'
 
+interface RequestPrismaContext {
+  connectionString?: string
+  pool?: Pool
+  client?: PrismaClient
+}
+
+const requestPrismaStore = new AsyncLocalStorage<RequestPrismaContext>()
+
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
   prismaVersion: string | undefined
 }
 
-function createPrismaClient() {
+function createPoolAndClient(
+  overrideConnectionString?: string,
+  isWorkerRequest = false
+): { pool?: Pool; client: PrismaClient } {
   if (process.env.VITEST || process.env.NODE_ENV === 'test') {
     if (!process.env.DATABASE_URL_TEST) {
-      return new Proxy({} as PrismaClient, {
-        get(_target, prop) {
-          if (prop === 'then' || prop === Symbol.toStringTag || prop === 'constructor') {
-            return undefined
-          }
-          throw new Error(
-            `ABORT: Integration test attempted to access prisma.${String(prop)} without DATABASE_URL_TEST. Integration tests must use DATABASE_URL_TEST containing "test" in host or database name. Never fall back to .env.local's DATABASE_URL.`
-          )
-        },
-      })
+      return {
+        pool: undefined,
+        client: new Proxy({} as PrismaClient, {
+          get(_target, prop) {
+            if (prop === 'then' || prop === Symbol.toStringTag || prop === 'constructor') {
+              return undefined
+            }
+            throw new Error(
+              `ABORT: Integration test attempted to access prisma.${String(prop)} without DATABASE_URL_TEST. Integration tests must use DATABASE_URL_TEST containing "test" in host or database name. Never fall back to .env.local's DATABASE_URL.`
+            )
+          },
+        }),
+      }
     }
   }
 
   const connectionString =
     (process.env.VITEST || process.env.NODE_ENV === 'test')
       ? process.env.DATABASE_URL_TEST!
-      : (process.env.DATABASE_URL ||
+      : (overrideConnectionString ||
+        process.env.DATABASE_URL ||
         'postgresql://postgres:postgres@localhost:5432/postgres')
 
   // Determine SSL configuration based on the connection string.
@@ -41,9 +57,12 @@ function createPrismaClient() {
     connectionString
   )
 
-  const poolMax = process.env.DATABASE_POOL_MAX
+  const parsedMax = process.env.DATABASE_POOL_MAX
     ? parseInt(process.env.DATABASE_POOL_MAX, 10)
     : 5
+  const safeMax = Number.isFinite(parsedMax) && parsedMax > 0 ? parsedMax : 5
+  // Cloudflare Workers allows at most 6 simultaneous outbound connections per invocation.
+  const poolMax = isWorkerRequest ? Math.min(safeMax, 4) : safeMax
 
   const pool = new Pool({
     connectionString,
@@ -52,15 +71,86 @@ function createPrismaClient() {
     // when running across multiple serverless / containerized instances.
     max: poolMax,
     // Release idle connections quickly to allow PgBouncer / Neon pooler reuse.
-    idleTimeoutMillis: 10_000,
+    idleTimeoutMillis: isWorkerRequest ? 5_000 : 10_000,
     // Headroom for database cold starts.
     connectionTimeoutMillis: 15_000,
   })
 
   const adapter = new PrismaPg(pool)
-  return new PrismaClient({
+  const client = new PrismaClient({
     adapter,
     log: process.env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error'],
+  })
+
+  return { pool, client }
+}
+
+/**
+ * Runs a Cloudflare Worker request with a request-scoped PrismaClient/pg.Pool.
+ * Avoids cross-request socket reuse ("Cannot perform I/O on behalf of a different request")
+ * and ensures the pool stays alive until streaming SSR responses finish, then closes cleanly.
+ */
+export async function runWithRequestPrisma<T>(
+  connectionString: string | undefined,
+  fn: () => Promise<T>,
+  ctx?: { waitUntil?: (promise: Promise<unknown>) => void }
+): Promise<T> {
+  const store: RequestPrismaContext = { connectionString }
+  let cleanupScheduled = false
+
+  const cleanup = () => {
+    if (cleanupScheduled) return
+    cleanupScheduled = true
+    const pool = store.pool
+    store.pool = undefined
+    store.client = undefined
+    if (pool) {
+      const endPromise = pool.end().catch(() => {})
+      if (typeof ctx?.waitUntil === 'function') {
+        ctx.waitUntil(endPromise)
+      }
+    }
+  }
+
+  return requestPrismaStore.run(store, async () => {
+    try {
+      const result = await fn()
+      if (
+        result instanceof Response &&
+        result.status !== 101 &&
+        result.status !== 204 &&
+        result.status !== 205 &&
+        result.status !== 304 &&
+        result.body &&
+        !result.body.locked
+      ) {
+        const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>({
+          flush() {
+            cleanup()
+          },
+        })
+        const pipePromise = result.body
+          .pipeTo(writable)
+          .catch(() => {})
+          .finally(() => cleanup())
+
+        if (typeof ctx?.waitUntil === 'function') {
+          ctx.waitUntil(pipePromise)
+        }
+
+        return new Response(readable, {
+          status: result.status,
+          statusText: result.statusText,
+          headers: result.headers,
+        }) as T
+      }
+
+      cleanup()
+      return result
+    } catch (error) {
+      cleanup()
+      throw error
+    }
   })
 }
 
@@ -173,35 +263,64 @@ export async function withDatabaseReadFallback<T>(
   return fallback
 }
 
-// Always cache the singleton in the global — even in production.
-// Without this, every module import on Vercel serverless creates a new Pool,
-// exhausting Neon connection limits and causing runtime crashes on all pages.
-// Also ensure any newly added models (e.g. projectTask) force a refresh if missing from cached global.
-if (
-  !globalForPrisma.prisma ||
-  globalForPrisma.prismaVersion !== PRISMA_CLIENT_VERSION ||
-  !('projectTask' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
-  !('teamChatMessage' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
-  !('ceoVaultItem' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
-  !('passwordResetToken' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
-  !('executiveTask' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
-  !('journalEntry' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
-  !('revenueSchedule' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
-  !('revenueRecognitionLine' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
-  !('recurringCommitment' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
-  !('guardrailConfig' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
-  !('cashFlowScenario' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
-  !('agencyAnnualGoal' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
-  !('podTarget' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
-  !('retainerEvent' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
-  !('salesOpportunity' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
-  !('valuationProfile' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
-  !('shareholder' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
-  !('investorSegment' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
-  !('investor' in (globalForPrisma.prisma as unknown as Record<string, unknown>))
-) {
-  globalForPrisma.prisma = createPrismaClient()
-  globalForPrisma.prismaVersion = PRISMA_CLIENT_VERSION
+function getActivePrismaClient(): PrismaClient {
+  const reqStore = requestPrismaStore.getStore()
+  if (reqStore) {
+    if (!reqStore.client) {
+      const { pool, client } = createPoolAndClient(reqStore.connectionString, true)
+      reqStore.pool = pool
+      reqStore.client = client
+    }
+    return reqStore.client
+  }
+
+  // On Node.js (local dev, scripts, Vercel/VPS), lazily cache a single global Pool.
+  if (
+    !globalForPrisma.prisma ||
+    globalForPrisma.prismaVersion !== PRISMA_CLIENT_VERSION ||
+    !('projectTask' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
+    !('teamChatMessage' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
+    !('ceoVaultItem' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
+    !('passwordResetToken' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
+    !('executiveTask' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
+    !('journalEntry' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
+    !('revenueSchedule' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
+    !('revenueRecognitionLine' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
+    !('recurringCommitment' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
+    !('guardrailConfig' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
+    !('cashFlowScenario' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
+    !('agencyAnnualGoal' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
+    !('podTarget' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
+    !('retainerEvent' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
+    !('salesOpportunity' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
+    !('valuationProfile' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
+    !('shareholder' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
+    !('investorSegment' in (globalForPrisma.prisma as unknown as Record<string, unknown>)) ||
+    !('investor' in (globalForPrisma.prisma as unknown as Record<string, unknown>))
+  ) {
+    globalForPrisma.prisma = createPoolAndClient(undefined, false).client
+    globalForPrisma.prismaVersion = PRISMA_CLIENT_VERSION
+  }
+
+  return globalForPrisma.prisma
 }
 
-export const prisma = globalForPrisma.prisma
+export const prisma: PrismaClient = new Proxy({} as PrismaClient, {
+  get(_target, prop) {
+    if (prop === 'then') {
+      return undefined
+    }
+    const client = getActivePrismaClient()
+    const value = Reflect.get(client, prop, client)
+    return typeof value === 'function' ? value.bind(client) : value
+  },
+  has(_target, prop) {
+    return prop in getActivePrismaClient()
+  },
+  ownKeys() {
+    return Reflect.ownKeys(getActivePrismaClient())
+  },
+  getOwnPropertyDescriptor(_target, prop) {
+    return Reflect.getOwnPropertyDescriptor(getActivePrismaClient(), prop)
+  },
+})
