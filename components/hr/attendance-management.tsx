@@ -24,7 +24,7 @@ import {
 import { markAttendance } from '@/lib/actions/hr'
 import { toast } from 'sonner'
 import { Clock, Plus, CheckCircle2, UserCheck, Calendar, AlertCircle } from 'lucide-react'
-import { AttendanceStatus } from '@prisma/client'
+import { AttendanceStatus } from '@/lib/prisma-enums'
 
 type Employee = {
   id: string

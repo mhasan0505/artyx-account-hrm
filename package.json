@@ -18,7 +18,11 @@
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
-    "db:reset": "tsx scripts/reset-database.ts"
+    "db:reset": "tsx scripts/reset-database.ts",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "vite preview",
+    "deploy:vinext": "vinext-cloudflare deploy"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -64,9 +68,9 @@
     "pg": "^8.20.0",
     "qrcode.react": "^4.2.0",
     "radix-ui": "^1.4.3",
-    "react": "19.2.8",
+    "react": "latest",
     "react-barcode": "^1.6.1",
-    "react-dom": "19.2.8",
+    "react-dom": "latest",
     "react-hook-form": "^7.74.0",
     "react-hotkeys-hook": "^5.2.4",
     "react-to-print": "^3.3.0",
@@ -80,7 +84,10 @@
     "web-push": "^3.6.7",
     "xlsx": "^0.18.5",
     "zod": "^4.3.6",
-    "zustand": "^5.0.15"
+    "zustand": "^5.0.15",
+    "vinext": "latest",
+    "react-server-dom-webpack": "latest",
+    "@vinext/cloudflare": "latest"
   },
   "devDependencies": {
     "@netlify/plugin-nextjs": "^5.16.6",
@@ -102,7 +109,12 @@
     "tailwindcss": "^4.2.4",
     "tsx": "^4.21.0",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.11",
+    "vite": "8.3.0",
+    "@vitejs/plugin-react": "latest",
+    "@vitejs/plugin-rsc": "latest",
+    "@cloudflare/vite-plugin": "beta",
+    "cf": "latest"
   },
   "onlyBuiltDependencies": [
     "@prisma/client",
@@ -113,6 +125,8 @@
     "msw",
     "prisma",
     "sharp",
-    "unrs-resolver"
-  ]
+    "unrs-resolver",
+    "workerd"
+  ],
+  "type": "module"
 }

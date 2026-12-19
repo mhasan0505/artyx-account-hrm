@@ -22,7 +22,7 @@ import {
 import { addClientCredential } from '@/lib/actions/agency-clients'
 import { toast } from 'sonner'
 import { KeyRound, Plus, Shield } from 'lucide-react'
-import { CredentialCategory } from '@prisma/client'
+import { CredentialCategory } from '@/lib/prisma-enums'
 
 export function AddCredentialModal({
   clientId,

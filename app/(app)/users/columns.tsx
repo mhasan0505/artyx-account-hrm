@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { deleteUser, toggleUserActive } from "@/lib/actions/users";
-import { UserRole } from "@prisma/client";
+import { UserRole } from "@/lib/prisma-enums";
 import { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontal, Pencil, Power, Trash2 } from "lucide-react";
 import { toast } from "sonner";

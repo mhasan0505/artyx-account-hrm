@@ -63,3 +63,6 @@ output/sales-import/
 .agent/skillls/
 .agent/skills/
 .agents 
+/dist/
+.vinext/
+.cloudflare/

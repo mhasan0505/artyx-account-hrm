@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useState, useTransition } from "react";
-import { PaymentMethod } from "@prisma/client";
+import { PaymentMethod } from "@/lib/prisma-enums";
 import { recordPayrollPayment } from "@/lib/actions/payroll";
 import { toast } from "sonner";
 

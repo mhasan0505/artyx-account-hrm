@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { HandCoins } from "lucide-react";
-import { PaymentMethod } from "@prisma/client";
+import { PaymentMethod } from "@/lib/prisma-enums";
 
 type EmployeeOption = {
   id: string;

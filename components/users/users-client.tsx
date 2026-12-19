@@ -50,7 +50,7 @@ import {
 } from "@/types/roles";
 import { createUser, updateUser } from "@/lib/actions/users";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { UserRole } from "@prisma/client";
+import { UserRole } from "@/lib/prisma-enums";
 import {
   Check,
   CheckCircle2,

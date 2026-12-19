@@ -49,7 +49,7 @@ import {
   Trash2,
   Unlock,
 } from 'lucide-react'
-import { CredentialCategory } from '@prisma/client'
+import { CredentialCategory } from '@/lib/prisma-enums'
 
 type CredentialRecord = {
   id: string

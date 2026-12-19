@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { PaymentMethod } from '@prisma/client'
+import { PaymentMethod } from '@/lib/prisma-enums'
 import { recordSupplierPaymentAction, recordCustomerCollectionAction } from '@/lib/actions/ap-ar'
 import { ApArOverviewData } from '@/lib/actions/ap-ar'
 import {

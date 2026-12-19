@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { SlidersHorizontal } from "lucide-react";
-import { AdjustmentType } from "@prisma/client";
+import { AdjustmentType } from "@/lib/prisma-enums";
 
 type Props = {
   open: boolean;

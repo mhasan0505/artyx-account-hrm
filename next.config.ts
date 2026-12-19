@@ -55,7 +55,15 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
-  output: process.env.VERCEL || process.env.NETLIFY ? undefined : 'standalone',
+  output:
+    process.env.VERCEL ||
+    process.env.NETLIFY ||
+    process.env.CLOUDFLARE ||
+    process.env.WORKERS_CI ||
+    process.env.CF_PAGES ||
+    process.argv.some((arg) => arg.includes('vite') || arg.includes('vinext'))
+      ? undefined
+      : 'standalone',
   serverExternalPackages: ['@prisma/client', '@prisma/adapter-pg', 'pg'],
   async rewrites() {
     return [

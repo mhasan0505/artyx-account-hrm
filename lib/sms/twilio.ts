@@ -3,13 +3,43 @@ export type ReceiptSmsPayload = {
   body: string;
 };
 
-import twilio from "twilio";
-
-function createTwilioClient() {
+function getTwilioCredentials() {
   const accountSid = process.env.TWILIO_ACCOUNT_SID;
   const authToken = process.env.TWILIO_AUTH_TOKEN;
   if (!accountSid || !authToken) return null;
-  return twilio(accountSid, authToken);
+  return { accountSid, authToken };
+}
+
+async function sendTwilioMessage(params: {
+  accountSid: string;
+  authToken: string;
+  to: string;
+  from: string;
+  body: string;
+}) {
+  const authHeader = `Basic ${btoa(`${params.accountSid}:${params.authToken}`)}`;
+  const body = new URLSearchParams({
+    To: params.to,
+    From: params.from,
+    Body: params.body,
+  });
+
+  const response = await fetch(
+    `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(params.accountSid)}/Messages.json`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: authHeader,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: body.toString(),
+    }
+  );
+
+  if (!response.ok) {
+    const errorText = await response.text().catch(() => response.statusText);
+    throw new Error(`Twilio API error (${response.status}): ${errorText}`);
+  }
 }
 
 export function buildReceiptSmsBody(input: {
@@ -55,10 +85,10 @@ export async function sendReceiptSms(payload: ReceiptSmsPayload) {
     };
   }
 
-  const client = createTwilioClient();
+  const creds = getTwilioCredentials();
   const fromNumber = process.env.TWILIO_FROM_NUMBER;
 
-  if (!client || !fromNumber) {
+  if (!creds || !fromNumber) {
     return {
       sent: false,
       reason: "Twilio environment variables are not fully configured",
@@ -66,7 +96,8 @@ export async function sendReceiptSms(payload: ReceiptSmsPayload) {
   }
 
   try {
-    await client.messages.create({
+    await sendTwilioMessage({
+      ...creds,
       to: payload.to,
       from: fromNumber,
       body: payload.body,
@@ -93,10 +124,10 @@ export async function sendReceiptWhatsapp(payload: ReceiptSmsPayload) {
     };
   }
 
-  const client = createTwilioClient();
+  const creds = getTwilioCredentials();
   const whatsappFrom = process.env.TWILIO_WHATSAPP_FROM;
 
-  if (!client || !whatsappFrom) {
+  if (!creds || !whatsappFrom) {
     return {
       sent: false,
       reason:
@@ -113,7 +144,8 @@ export async function sendReceiptWhatsapp(payload: ReceiptSmsPayload) {
     : `whatsapp:${whatsappFrom}`;
 
   try {
-    await client.messages.create({
+    await sendTwilioMessage({
+      ...creds,
       to: normalizedTo,
       from: normalizedFrom,
       body: payload.body,
