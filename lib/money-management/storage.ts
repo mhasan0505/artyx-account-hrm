@@ -1,8 +1,11 @@
 import { FinanceData, Account, Transaction, UserSettings } from './types';
 import { DEFAULT_CATEGORIES, CategoryDefinition } from './constants';
 
-const LEGACY_STORAGE_KEY = 'artyx_ceo_money_management_data_v1';
-const STORAGE_KEY = 'artyx_ceo_money_management_data_v2';
+const LEGACY_STORAGE_KEYS = [
+  'artyx_ceo_money_management_data_v1',
+  'artyx_ceo_money_management_data_v2',
+];
+const STORAGE_KEY = 'artyx_ceo_money_management_data_v3';
 
 export const INITIAL_EMPTY_DATA: FinanceData = {
   settings: {
@@ -26,7 +29,9 @@ export const INITIAL_SAMPLE_DATA: FinanceData = INITIAL_EMPTY_DATA;
 export function clearLegacyFinanceCache(): void {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.removeItem(LEGACY_STORAGE_KEY);
+    for (const key of LEGACY_STORAGE_KEYS) {
+      localStorage.removeItem(key);
+    }
   } catch {
     // Ignore storage errors
   }

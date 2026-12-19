@@ -223,7 +223,7 @@ export default async function MasterSetupHubPage() {
             <SlidersHorizontal className="size-4" />
             <span>Core Administration</span>
           </div>
-          <h1 className="page-title text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="page-title text-4xl font-normal tracking-[0.04em] text-foreground">
             Master Setup
           </h1>
           <p className="page-subtitle text-sm text-muted-foreground max-w-3xl">

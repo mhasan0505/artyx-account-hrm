@@ -5,7 +5,20 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 import { GeistMono } from 'geist/font/mono'
-import { GeistSans } from 'geist/font/sans'
+import { Bebas_Neue, Inter } from 'next/font/google'
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+})
+
+const bebasNeue = Bebas_Neue({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-bebas-neue',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   title: 'Artyx Digital | Agency Financial Management Platform',
@@ -34,7 +47,8 @@ export default function RootLayout({
         'h-full',
         'antialiased',
         'font-sans',
-        GeistSans.variable,
+        inter.variable,
+        bebasNeue.variable,
         GeistMono.variable
       )}
     >

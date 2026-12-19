@@ -60,7 +60,7 @@ export function PageHeader({ title, description, action, customBreadcrumbLabel, 
       </Breadcrumb>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between mt-2 gap-3">
         <div>
-          <h1 className="page-title text-2xl font-bold tracking-tight text-foreground mb-1">
+          <h1 className="page-title text-4xl font-normal tracking-[0.04em] text-foreground mb-1">
             {title}
           </h1>
           {description && (

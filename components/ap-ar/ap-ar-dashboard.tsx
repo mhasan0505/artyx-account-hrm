@@ -115,7 +115,7 @@ export function ApArDashboard({ initialData }: Props) {
                 <div className="p-2 bg-primary/10 text-primary rounded-xl">
                   <Activity className="w-5 h-5" />
                 </div>
-                <h1 className="page-title text-xl sm:text-2xl font-bold text-foreground tracking-tight mb-0">
+                <h1 className="page-title text-2xl sm:text-3xl font-normal text-foreground tracking-[0.04em] mb-0">
                   Accounts Payable & Receivable
                 </h1>
                 <Badge className="hidden sm:flex bg-primary/10 text-primary border-primary/20 text-[10px] font-bold uppercase tracking-wider">
