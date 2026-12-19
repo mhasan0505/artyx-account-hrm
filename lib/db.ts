@@ -8,8 +8,14 @@ export const DATABASE_UNAVAILABLE_MESSAGE =
 
 const PRISMA_CLIENT_VERSION = '2026-ceo-cap-table-v1'
 
+type PrismaClientFactory = (options: {
+  adapter: PrismaPg
+  log: ('query' | 'error' | 'warn')[]
+}) => PrismaClient
+
 interface RequestPrismaContext {
   connectionString?: string
+  clientFactory?: PrismaClientFactory
   pool?: Pool
   client?: PrismaClient
 }
@@ -23,7 +29,8 @@ const globalForPrisma = globalThis as unknown as {
 
 function createPoolAndClient(
   overrideConnectionString?: string,
-  isWorkerRequest = false
+  isWorkerRequest = false,
+  clientFactory?: PrismaClientFactory
 ): { pool?: Pool; client: PrismaClient } {
   if (process.env.VITEST || process.env.NODE_ENV === 'test') {
     if (!process.env.DATABASE_URL_TEST) {
@@ -77,10 +84,11 @@ function createPoolAndClient(
   })
 
   const adapter = new PrismaPg(pool)
-  const client = new PrismaClient({
-    adapter,
-    log: process.env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error'],
-  })
+  const log: ('query' | 'error' | 'warn')[] =
+    process.env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error']
+  const client = clientFactory
+    ? clientFactory({ adapter, log })
+    : new PrismaClient({ adapter, log })
 
   return { pool, client }
 }
@@ -93,9 +101,10 @@ function createPoolAndClient(
 export async function runWithRequestPrisma<T>(
   connectionString: string | undefined,
   fn: () => Promise<T>,
-  ctx?: { waitUntil?: (promise: Promise<unknown>) => void }
+  ctx?: { waitUntil?: (promise: Promise<unknown>) => void },
+  clientFactory?: PrismaClientFactory
 ): Promise<T> {
-  const store: RequestPrismaContext = { connectionString }
+  const store: RequestPrismaContext = { connectionString, clientFactory }
   let cleanupScheduled = false
 
   const cleanup = () => {
@@ -267,7 +276,11 @@ function getActivePrismaClient(): PrismaClient {
   const reqStore = requestPrismaStore.getStore()
   if (reqStore) {
     if (!reqStore.client) {
-      const { pool, client } = createPoolAndClient(reqStore.connectionString, true)
+      const { pool, client } = createPoolAndClient(
+        reqStore.connectionString,
+        true,
+        reqStore.clientFactory
+      )
       reqStore.pool = pool
       reqStore.client = client
     }

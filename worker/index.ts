@@ -1,4 +1,6 @@
 import handler from 'vinext/server/fetch-handler'
+import type { PrismaClient as NodePrismaClient } from '@prisma/client'
+import { PrismaClient as WorkerPrismaClient } from '../lib/generated/prisma-worker/client'
 import { runWithRequestPrisma } from '../lib/db'
 
 interface WorkerEnv {
@@ -33,7 +35,9 @@ const worker = {
     return runWithRequestPrisma(
       dbUrl,
       () => fetchHandler.fetch(request, env, ctx),
-      ctx
+      ctx,
+      (options) =>
+        new WorkerPrismaClient(options) as unknown as NodePrismaClient
     )
   },
 }

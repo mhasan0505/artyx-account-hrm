@@ -4,7 +4,7 @@ export default defineConfig({
   worker: defineWorker({
     name: "artyx-account-hrm",
     entrypoint: "./worker/index.ts",
-    compatibilityDate: "2026-12-19",
+    compatibilityDate: "2026-11-30",
     compatibilityFlags: ["nodejs_compat"],
     workersDev: false,
     previewUrls: false,
