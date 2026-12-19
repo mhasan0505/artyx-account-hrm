@@ -58,6 +58,14 @@ export default async function ClientDetailPage({
               <ArrowLeft className="size-4" />
             </Button>
           </Link>
+          {client.logoUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={client.logoUrl}
+              alt={`${client.companyName} logo`}
+              className="size-12 shrink-0 rounded-xl border border-border bg-card object-contain p-1"
+            />
+          )}
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-muted text-foreground border border-border">

@@ -2228,6 +2228,7 @@ model AgencyClient {
   phone              String?
   whatsapp           String?
   website            String?
+  logoUrl            String?
   address            String?
   city               String?
   country            String?            @default("Bangladesh")

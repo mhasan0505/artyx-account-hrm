@@ -190,6 +190,7 @@ export async function createAgencyClient(data: {
   phone?: string
   whatsapp?: string
   website?: string
+  logoUrl?: string
   address?: string
   city?: string
   country?: string
@@ -220,6 +221,7 @@ export async function createAgencyClient(data: {
         phone: data.phone?.trim() || null,
         whatsapp: data.whatsapp?.trim() || null,
         website: data.website?.trim() || null,
+        logoUrl: data.logoUrl?.trim() || null,
         address: data.address?.trim() || null,
         city: data.city?.trim() || null,
         country: data.country || 'Bangladesh',
@@ -272,6 +274,7 @@ export async function updateAgencyClient(
     phone: string
     whatsapp: string
     website: string
+    logoUrl: string
     address: string
     city: string
     country: string
@@ -295,6 +298,7 @@ export async function updateAgencyClient(
       ...(data.phone !== undefined ? { phone: data.phone?.trim() || null } : {}),
       ...(data.whatsapp !== undefined ? { whatsapp: data.whatsapp?.trim() || null } : {}),
       ...(data.website !== undefined ? { website: data.website?.trim() || null } : {}),
+      ...(data.logoUrl !== undefined ? { logoUrl: data.logoUrl?.trim() || null } : {}),
       ...(data.address !== undefined ? { address: data.address?.trim() || null } : {}),
       ...(data.city !== undefined ? { city: data.city?.trim() || null } : {}),
       ...(data.country !== undefined ? { country: data.country } : {}),

@@ -182,14 +182,28 @@ export default async function ClientsPage({
               >
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <span className="text-[10px] font-mono font-semibold uppercase px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border">
-                        {client.clientCode}
-                      </span>
-                      <h3 className="text-base font-bold text-foreground mt-1.5 leading-snug">
-                        {client.companyName}
-                      </h3>
-                      <p className="text-xs text-muted-foreground">{client.contactPerson}</p>
+                    <div className="flex items-start gap-3 min-w-0">
+                      {client.logoUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={client.logoUrl}
+                          alt={`${client.companyName} logo`}
+                          className="size-10 shrink-0 rounded-lg border border-border bg-background object-contain p-0.5"
+                        />
+                      ) : (
+                        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/60 text-muted-foreground">
+                          <Building2 className="size-4" />
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-mono font-semibold uppercase px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                          {client.clientCode}
+                        </span>
+                        <h3 className="text-base font-bold text-foreground mt-1.5 leading-snug truncate">
+                          {client.companyName}
+                        </h3>
+                        <p className="text-xs text-muted-foreground truncate">{client.contactPerson}</p>
+                      </div>
                     </div>
 
                     <Badge
