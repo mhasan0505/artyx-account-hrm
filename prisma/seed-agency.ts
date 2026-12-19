@@ -1,36 +1,45 @@
 import { PrismaPg } from '@prisma/adapter-pg'
-import { PrismaClient, UserRole, AccountType } from '@prisma/client'
+import {
+  AccountType,
+  PaymentMethod,
+  PrismaClient,
+  UserRole,
+} from '@prisma/client'
 import bcrypt from 'bcryptjs'
 import 'dotenv/config'
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! })
 const prisma = new PrismaClient({ adapter })
 
+/**
+ * Clean production bootstrap for Artyx Digital Agency ERP.
+ * Seeds ONLY essential configuration (HQ outlet, Super Admin login,
+ * payment methods, tax rates, chart of accounts, departments, salary components,
+ * and base settings) with ZERO dummy clients, projects, invoices, partners, or balances.
+ */
 async function seedAgency() {
-  console.log('🚀 Seeding Artyx Digital Agency Platform...')
+  console.log('Bootstrapping Artyx Digital clean production foundation...')
 
-  // 1. Agency Outlet / HQ
+  // 1. Agency HQ Outlet
   const hq = await prisma.outlet.upsert({
     where: { code: 'HQ' },
     update: {
-      name: 'Artyx Digital HQ',
-      address: 'Dhaka, Bangladesh',
-      phone: '+880 1700 000000',
-      email: 'hello@artyxdigital.com',
-      slogan: 'Advanced Software & Digital Marketing Agency',
+      name: 'Artyx Digital',
+      logo: '/logo-mark.png',
     },
     create: {
-      name: 'Artyx Digital HQ',
+      name: 'Artyx Digital',
       code: 'HQ',
+      logo: '/logo-mark.png',
       address: 'Dhaka, Bangladesh',
-      phone: '+880 1700 000000',
-      email: 'hello@artyxdigital.com',
-      slogan: 'Advanced Software & Digital Marketing Agency',
+      phone: '',
+      email: 'admin@artyxdigital.com',
+      slogan: 'Agency Operations & Financial ERP',
       openTime: '10:00',
       closeTime: '19:00',
     },
   })
-  console.log(`✅ Outlet: ${hq.name}`)
+  console.log(`Outlet ready: ${hq.name}`)
 
   // 2. Super Admin User
   const defaultPassword = process.env.ADMIN_INITIAL_PASSWORD || 'ArtyxAdmin2026!'
@@ -41,7 +50,7 @@ async function seedAgency() {
   const admin = await prisma.user.upsert({
     where: { email: 'admin@artyxdigital.com' },
     update: {
-      name: 'Artyx Executive Admin',
+      name: 'Artyx Admin',
       password: hashedPassword,
       pin: hashedPin,
       role: UserRole.SUPER_ADMIN,
@@ -49,7 +58,7 @@ async function seedAgency() {
       outletId: hq.id,
     },
     create: {
-      name: 'Artyx Executive Admin',
+      name: 'Artyx Admin',
       email: 'admin@artyxdigital.com',
       password: hashedPassword,
       pin: hashedPin,
@@ -58,303 +67,168 @@ async function seedAgency() {
       outletId: hq.id,
     },
   })
-  console.log(`✅ Admin: ${admin.email} (Password: ${defaultPassword})`)
+  console.log(`Super Admin ready: ${admin.email}`)
 
-  // 3. Agency Departments & Designations
-  const departments = [
-    { name: 'Engineering & Software' },
-    { name: 'Performance Marketing & SEO' },
-    { name: 'Creative & UI/UX Design' },
-    { name: 'Operations & Management' },
+  // 3. Payment Methods
+  const paymentMethods = [
+    { method: PaymentMethod.CASH, label: 'Cash', sortOrder: 1 },
+    { method: PaymentMethod.CARD, label: 'Card', sortOrder: 2 },
+    { method: PaymentMethod.BKASH, label: 'bKash', sortOrder: 3 },
+    { method: PaymentMethod.NAGAD, label: 'Nagad', sortOrder: 4 },
+    { method: PaymentMethod.ROCKET, label: 'Rocket', sortOrder: 5 },
+    { method: PaymentMethod.BANK_TRANSFER, label: 'Bank Transfer', sortOrder: 6 },
+    { method: PaymentMethod.CREDIT, label: 'Credit', sortOrder: 7 },
+  ]
+  for (const pm of paymentMethods) {
+    await prisma.paymentMethodConfig.upsert({
+      where: { method: pm.method },
+      update: {},
+      create: pm,
+    })
+  }
+  console.log('Payment methods ready')
+
+  // 4. Tax Rates
+  await prisma.taxRate.upsert({
+    where: { id: 'tax-zero' },
+    update: {},
+    create: {
+      id: 'tax-zero',
+      name: 'Tax Exempt (0%)',
+      rate: 0,
+      isDefault: true,
+    },
+  })
+  await prisma.taxRate.upsert({
+    where: { id: 'tax-vat-15' },
+    update: {},
+    create: {
+      id: 'tax-vat-15',
+      name: 'VAT 15%',
+      rate: 15,
+      isDefault: false,
+    },
+  })
+  console.log('Tax rates ready')
+
+  // 5. Chart of Accounts
+  const accounts = [
+    // Assets
+    { code: '1000', name: 'Current Assets', type: AccountType.ASSET },
+    { code: '1100', name: 'Cash in Hand', type: AccountType.ASSET, parentCode: '1000' },
+    { code: '1110', name: 'Mobile Financial Services (MFS)', type: AccountType.ASSET, parentCode: '1000' },
+    { code: '1200', name: 'Bank Accounts', type: AccountType.ASSET, parentCode: '1000' },
+    { code: '1300', name: 'Accounts Receivable', type: AccountType.ASSET, parentCode: '1000' },
+    { code: '1500', name: 'Fixed Assets', type: AccountType.ASSET },
+    { code: '1510', name: 'Accumulated Depreciation', type: AccountType.ASSET, parentCode: '1500' },
+    // Liabilities
+    { code: '2000', name: 'Current Liabilities', type: AccountType.LIABILITY },
+    { code: '2100', name: 'Accounts Payable', type: AccountType.LIABILITY, parentCode: '2000' },
+    { code: '2200', name: 'Client Retainer Deposits', type: AccountType.LIABILITY, parentCode: '2000' },
+    { code: '2210', name: 'Accrued Payroll', type: AccountType.LIABILITY, parentCode: '2000' },
+    { code: '2300', name: 'Tax Payable (VAT)', type: AccountType.LIABILITY, parentCode: '2000' },
+    // Equity
+    { code: '3000', name: 'Owner Equity', type: AccountType.EQUITY },
+    { code: '3100', name: 'Retained Earnings', type: AccountType.EQUITY, parentCode: '3000' },
+    { code: '3200', name: 'Opening Balance Equity', type: AccountType.EQUITY, parentCode: '3000' },
+    // Income
+    { code: '4000', name: 'Revenue', type: AccountType.INCOME },
+    { code: '4200', name: 'Service Revenue', type: AccountType.INCOME, parentCode: '4000' },
+    { code: '4300', name: 'Other Income', type: AccountType.INCOME, parentCode: '4000' },
+    // Expenses
+    { code: '5000', name: 'Direct Project Costs', type: AccountType.EXPENSE },
+    { code: '5200', name: 'Operating Expenses', type: AccountType.EXPENSE },
+    { code: '5210', name: 'Salaries & Wages', type: AccountType.EXPENSE, parentCode: '5200' },
+    { code: '5220', name: 'Rent', type: AccountType.EXPENSE, parentCode: '5200' },
+    { code: '5230', name: 'Utilities', type: AccountType.EXPENSE, parentCode: '5200' },
+    { code: '5240', name: 'Internet & Software Subscriptions', type: AccountType.EXPENSE, parentCode: '5200' },
+    { code: '5250', name: 'Office Supplies', type: AccountType.EXPENSE, parentCode: '5200' },
+    { code: '5260', name: 'Marketing & Advertising', type: AccountType.EXPENSE, parentCode: '5200' },
+    { code: '5270', name: 'Transportation', type: AccountType.EXPENSE, parentCode: '5200' },
+    { code: '5280', name: 'Repair & Maintenance', type: AccountType.EXPENSE, parentCode: '5200' },
+    { code: '5290', name: 'MFS Charges', type: AccountType.EXPENSE, parentCode: '5200' },
+    { code: '5291', name: 'Bank Charges', type: AccountType.EXPENSE, parentCode: '5200' },
+    { code: '5299', name: 'Miscellaneous Expense', type: AccountType.EXPENSE, parentCode: '5200' },
+    { code: '5320', name: 'Depreciation Expense', type: AccountType.EXPENSE, parentCode: '5200' },
   ]
 
-  for (const dept of departments) {
-    await prisma.department.upsert({
-      where: { name: dept.name },
+  const accountIdMap: Record<string, string> = {}
+  for (const acc of accounts.filter(a => !('parentCode' in a))) {
+    const created = await prisma.chartOfAccount.upsert({
+      where: { code: acc.code },
       update: {},
-      create: { name: dept.name },
+      create: { code: acc.code, name: acc.name, type: acc.type },
+    })
+    accountIdMap[acc.code] = created.id
+  }
+  for (const acc of accounts.filter(a => 'parentCode' in a)) {
+    const parentId = accountIdMap[(acc as { parentCode: string }).parentCode]
+    const created = await prisma.chartOfAccount.upsert({
+      where: { code: acc.code },
+      update: {},
+      create: { code: acc.code, name: acc.name, type: acc.type, parentId },
+    })
+    accountIdMap[acc.code] = created.id
+  }
+  console.log(`Chart of Accounts ready (${accounts.length} accounts)`)
+
+  // 6. Agency Departments
+  const departments = [
+    'Engineering & Software',
+    'Performance Marketing & SEO',
+    'Creative & UI/UX Design',
+    'Operations & Finance',
+  ]
+  for (const name of departments) {
+    await prisma.department.upsert({
+      where: { name },
+      update: {},
+      create: { name },
     })
   }
-  console.log('✅ Agency Departments seeded')
+  console.log('Agency departments ready')
 
-  // 4. Agency Bank & MFS Accounts
-  const mainBank = await prisma.bankAccount.upsert({
-    where: { accountNumber: '1501204892001' },
-    update: {},
-    create: {
-      bankName: 'BRAC Bank PLC',
-      accountName: 'Artyx Digital Ltd',
-      accountNumber: '1501204892001',
-      branch: 'Gulshan Branch',
-      isMfs: false,
-      openingBalance: 250000,
-      currentBalance: 250000,
-      outletId: hq.id,
-    },
-  })
-
-  const bkashMerchant = await prisma.bankAccount.upsert({
-    where: { accountNumber: '01700000000' },
-    update: {},
-    create: {
-      bankName: 'bKash Merchant',
-      accountName: 'Artyx Digital',
-      accountNumber: '01700000000',
-      branch: 'Head Office',
-      isMfs: true,
-      transactionChargePct: 1.5,
-      openingBalance: 50000,
-      currentBalance: 50000,
-      outletId: hq.id,
-    },
-  })
-  console.log('✅ Agency Bank Accounts seeded')
-
-  // 5. Agency Partners & Initial Equity Structure
-  const existingOwners = await prisma.agencyOwner.count()
-  if (existingOwners === 0) {
-    const owner1 = await prisma.agencyOwner.create({
-      data: {
-        name: 'Managing Partner',
-        title: 'Chief Executive Officer',
-        email: 'ceo@artyxdigital.com',
-        phone: '+880 1711 111111',
-        equityPercentage: 50.0,
-        initialCapital: 300000,
-        currentCapitalBalance: 300000,
-        totalDrawings: 0,
-        totalProfitDistributed: 0,
-        isActive: true,
-      },
+  // 7. Salary Components
+  const salaryComponents = [
+    { name: 'Basic Salary', type: 'EARNING' },
+    { name: 'House Rent Allowance', type: 'EARNING' },
+    { name: 'Medical Allowance', type: 'EARNING' },
+    { name: 'Transport Allowance', type: 'EARNING' },
+    { name: 'Provident Fund', type: 'DEDUCTION' },
+    { name: 'Income Tax', type: 'DEDUCTION' },
+    { name: 'Advance Recovery', type: 'DEDUCTION' },
+  ]
+  for (const comp of salaryComponents) {
+    await prisma.salaryComponent.upsert({
+      where: { name: comp.name },
+      update: {},
+      create: { name: comp.name, type: comp.type },
     })
-
-    const owner2 = await prisma.agencyOwner.create({
-      data: {
-        name: 'Technical Co-Founder',
-        title: 'Chief Technology Officer',
-        email: 'cto@artyxdigital.com',
-        phone: '+880 1711 222222',
-        equityPercentage: 30.0,
-        initialCapital: 180000,
-        currentCapitalBalance: 180000,
-        totalDrawings: 0,
-        totalProfitDistributed: 0,
-        isActive: true,
-      },
-    })
-
-    const owner3 = await prisma.agencyOwner.create({
-      data: {
-        name: 'Growth Partner',
-        title: 'Head of Performance Marketing',
-        email: 'growth@artyxdigital.com',
-        phone: '+880 1711 333333',
-        equityPercentage: 20.0,
-        initialCapital: 120000,
-        currentCapitalBalance: 120000,
-        totalDrawings: 0,
-        totalProfitDistributed: 0,
-        isActive: true,
-      },
-    })
-
-    // Add initial capital ledger records
-    await prisma.ownerEquityLedger.createMany({
-      data: [
-        {
-          ownerId: owner1.id,
-          entryType: 'CAPITAL_INJECTED',
-          amount: 300000,
-          balance: 300000,
-          reference: 'INITIAL_EQUITY',
-          description: 'Initial equity contribution (50% share)',
-        },
-        {
-          ownerId: owner2.id,
-          entryType: 'CAPITAL_INJECTED',
-          amount: 180000,
-          balance: 180000,
-          reference: 'INITIAL_EQUITY',
-          description: 'Initial equity contribution (30% share)',
-        },
-        {
-          ownerId: owner3.id,
-          entryType: 'CAPITAL_INJECTED',
-          amount: 120000,
-          balance: 120000,
-          reference: 'INITIAL_EQUITY',
-          description: 'Initial equity contribution (20% share)',
-        },
-      ],
-    })
-    console.log('✅ Agency Partners (50% / 30% / 20%) seeded')
   }
+  console.log('Salary components ready')
 
-  // 6. Demo Clients with Credentials & Projects
-  const existingClients = await prisma.agencyClient.count()
-  if (existingClients === 0) {
-    const client1 = await prisma.agencyClient.create({
-      data: {
-        clientCode: 'CLI-1001',
-        companyName: 'Apex Lifestyle Bangladesh',
-        contactPerson: 'Kamrul Hassan (Marketing Director)',
-        email: 'marketing@apexlifestyle.com.bd',
-        phone: '+880 1712 345678',
-        whatsapp: '+880 1712 345678',
-        website: 'https://apexlifestyle.com.bd',
-        address: 'Tejgaon I/A, Dhaka',
-        city: 'Dhaka',
-        country: 'Bangladesh',
-        clientType: 'HYBRID',
-        status: 'ACTIVE',
-        billingCurrency: 'BDT',
-        outstandingBalance: 85000,
-      },
+  // 8. Core Settings
+  const settings = [
+    { key: 'store_name', value: 'Artyx Digital' },
+    { key: 'store_currency', value: 'BDT' },
+    { key: 'store_currency_symbol', value: '৳' },
+    { key: 'default_tax_rate_id', value: 'tax-zero' },
+  ]
+  for (const setting of settings) {
+    await prisma.setting.upsert({
+      where: { key: setting.key },
+      update: {},
+      create: setting,
     })
-
-    // Add credentials for client 1
-    await prisma.clientCredential.createMany({
-      data: [
-        {
-          clientId: client1.id,
-          title: 'Namecheap Domain Registrar',
-          category: 'DOMAIN',
-          loginUrl: 'https://namecheap.com',
-          username: 'apex_domains',
-          password: 'DomainPassword2026!',
-          notes: 'Auto-renews every November',
-        },
-        {
-          clientId: client1.id,
-          title: 'Hostinger Cloud VPS',
-          category: 'HOSTING',
-          loginUrl: 'https://hpanel.hostinger.com',
-          username: 'admin@apexlifestyle.com.bd',
-          password: 'HostingerPass#987',
-          notes: 'Server IP: 185.192.12.44',
-        },
-        {
-          clientId: client1.id,
-          title: 'Shopify / WooCommerce Admin',
-          category: 'CMS_ADMIN',
-          loginUrl: 'https://apexlifestyle.com.bd/admin',
-          username: 'artyx_admin',
-          password: 'ShopifySecurePass2026',
-        },
-      ],
-    })
-
-    // Add monthly marketing retainer for client 1
-    await prisma.clientRetainer.create({
-      data: {
-        clientId: client1.id,
-        serviceName: 'Meta Ads & Creative Content Marketing Retainer',
-        monthlyFee: 65000,
-        billingDay: 1,
-        currency: 'BDT',
-        isActive: true,
-      },
-    })
-
-    // Add custom software project for client 1
-    const project1 = await prisma.agencyProject.create({
-      data: {
-        projectCode: 'PRJ-1001',
-        clientId: client1.id,
-        name: 'Custom Mobile App & E-Commerce Integration',
-        serviceCategory: 'Software Development',
-        contractValue: 250000,
-        status: 'IN_PROGRESS',
-        description: 'React Native mobile application integrated with existing store.',
-      },
-    })
-
-    // Add sample invoice
-    const inv1 = await prisma.agencyInvoice.create({
-      data: {
-        invoiceNumber: 'INV-2026-0001',
-        clientId: client1.id,
-        projectId: project1.id,
-        issueDate: new Date(),
-        dueDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000),
-        subtotal: 150000,
-        discount: 0,
-        taxRate: 0,
-        taxAmount: 0,
-        totalAmount: 150000,
-        paidAmount: 65000,
-        dueAmount: 85000,
-        currency: 'BDT',
-        status: 'PARTIAL',
-        notes: '50% Advance milestone for mobile application design & alpha build.',
-        items: {
-          create: [
-            {
-              description: 'Mobile App Architecture, UI/UX Wireframes & Design System',
-              serviceCategory: 'Software Development',
-              quantity: 1,
-              unitPrice: 65000,
-              totalPrice: 65000,
-            },
-            {
-              description: 'Frontend Core Screen Implementation (Sprint 1 & 2)',
-              serviceCategory: 'Software Development',
-              quantity: 1,
-              unitPrice: 85000,
-              totalPrice: 85000,
-            },
-          ],
-        },
-      },
-    })
-
-    // Add payment for invoice 1
-    await prisma.agencyPayment.create({
-      data: {
-        paymentNumber: 'PAY-2026-0001',
-        invoiceId: inv1.id,
-        clientId: client1.id,
-        amount: 65000,
-        paymentMethod: 'BANK_TRANSFER',
-        bankAccountId: mainBank.id,
-        reference: 'BRAC-EFT-9921',
-        notes: 'Wire payment for sprint 1 milestone',
-      },
-    })
-
-    // Client ledger
-    await prisma.clientLedger.createMany({
-      data: [
-        {
-          clientId: client1.id,
-          date: new Date(),
-          type: 'DEBIT',
-          amount: 150000,
-          balance: 150000,
-          reference: 'INV-2026-0001',
-          description: 'Invoice INV-2026-0001 issued',
-        },
-        {
-          clientId: client1.id,
-          date: new Date(),
-          type: 'CREDIT',
-          amount: 65000,
-          balance: 85000,
-          reference: 'PAY-2026-0001',
-          description: 'Payment PAY-2026-0001 received via Bank Wire',
-        },
-      ],
-    })
-
-    console.log('✅ Demo Client (Apex Lifestyle) with credentials, project, invoice & payment seeded')
   }
+  console.log('Core settings ready')
 
-  console.log('✨ Artyx Digital Agency Platform seeded successfully!')
+  console.log('Clean bootstrap complete (0 dummy records).')
 }
 
 seedAgency()
   .catch(e => {
-    console.error('❌ Seeding error:', e)
+    console.error('Bootstrap error:', e)
     process.exit(1)
   })
   .finally(async () => {

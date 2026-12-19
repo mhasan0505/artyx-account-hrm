@@ -227,12 +227,8 @@ export default async function DashboardPage() {
     }
   })
 
-  const hasHistoricalActivity = monthBuckets.some(
-    b => b.revenue > 0 || b.expenses > 0
-  )
-
-  let isTrendsProjected = false
-  let trends = monthBuckets.map(b => {
+  const isTrendsProjected = false
+  const trends = monthBuckets.map(b => {
     const revenue = Math.round(b.revenue)
     const expenses = Math.round(b.expenses)
     const profit = revenue - expenses
@@ -244,60 +240,26 @@ export default async function DashboardPage() {
     }
   })
 
-  // Graceful baseline when no 6-month ledger records exist yet
-  if (!hasHistoricalActivity) {
-    isTrendsProjected = true
-    const baseRevenue = Math.max(totalInvoiced, 480000)
-    const multipliers = [
-      { rev: 0.48, exp: 0.28 },
-      { rev: 0.59, exp: 0.33 },
-      { rev: 0.71, exp: 0.37 },
-      { rev: 0.82, exp: 0.42 },
-      { rev: 0.91, exp: 0.46 },
-      { rev: 1.0, exp: 0.49 },
-    ]
-    trends = monthBuckets.map((b, idx) => {
-      const m = multipliers[idx]
-      const revenue = Math.round(baseRevenue * m.rev)
-      const expenses = Math.round(baseRevenue * m.exp)
-      return {
-        month: b.month,
-        revenue,
-        expenses,
-        profit: revenue - expenses,
-      }
-    })
-  }
-
-  // Real service vertical distribution from invoices (fallback if none categorized)
+  // Real service vertical distribution from invoices (empty when no invoices exist)
   const verticalTotals = new Map<string, number>()
   recentWindowInvoices.forEach(inv => {
-    const cat = inv.project?.serviceCategory?.trim() || 'Custom Software & Engineering'
+    const cat = inv.project?.serviceCategory?.trim() || 'General Services'
     verticalTotals.set(cat, (verticalTotals.get(cat) || 0) + Number(inv.totalAmount || 0))
   })
 
   const totalCategorized = Array.from(verticalTotals.values()).reduce((a, b) => a + b, 0)
 
-  let categories: Array<{ name: string; value: number; percentage: number }> = []
-  if (totalCategorized > 0) {
-    const sorted = Array.from(verticalTotals.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 4)
-
-    categories = sorted.map(([name, value]) => ({
-      name,
-      value: Math.round(value),
-      percentage: Math.max(1, Math.round((value / totalCategorized) * 100)),
-    }))
-  } else {
-    const baseRev = totalInvoiced > 0 ? totalInvoiced : 480000
-    categories = [
-      { name: 'Custom Software & Web Apps', value: Math.round(baseRev * 0.48), percentage: 48 },
-      { name: 'Performance Marketing & Retainers', value: Math.round(baseRev * 0.28), percentage: 28 },
-      { name: 'UI/UX & Brand Systems', value: Math.round(baseRev * 0.14), percentage: 14 },
-      { name: 'Cloud & Infrastructure', value: Math.round(baseRev * 0.1), percentage: 10 },
-    ]
-  }
+  const categories: Array<{ name: string; value: number; percentage: number }> =
+    totalCategorized > 0
+      ? Array.from(verticalTotals.entries())
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 4)
+          .map(([name, value]) => ({
+            name,
+            value: Math.round(value),
+            percentage: Math.max(1, Math.round((value / totalCategorized) * 100)),
+          }))
+      : []
 
   const collectionEfficiencyPct =
     totalInvoiced > 0

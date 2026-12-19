@@ -138,9 +138,9 @@ export function CashAndVerticalsPanel({
 
     if (sum <= 0) {
       return [
-        { key: 'collected', label: 'Collected Cash', amount: 0, pct: 55, barClass: 'bg-primary' },
-        { key: 'pending', label: 'Receivables', amount: 0, pct: 20, barClass: 'bg-amber-500/80' },
-        { key: 'burn', label: 'Operating Burn', amount: 0, pct: 25, barClass: 'bg-foreground/30' },
+        { key: 'collected', label: 'Collected Cash', amount: 0, pct: 0, barClass: 'bg-primary' },
+        { key: 'pending', label: 'Receivables', amount: 0, pct: 0, barClass: 'bg-warning' },
+        { key: 'burn', label: 'Operating Burn', amount: 0, pct: 0, barClass: 'bg-foreground/30' },
       ]
     }
 
@@ -237,7 +237,7 @@ export function CashAndVerticalsPanel({
                   onMouseEnter={() => setHoveredFlow(seg.key)}
                   onMouseLeave={() => setHoveredFlow(null)}
                   className={cn(
-                    'cursor-pointer rounded-lg border px-2.5 py-2 transition-all duration-150',
+                    'cursor-pointer rounded-lg border px-2.5 py-2 transition-[background-color,border-color,opacity] duration-150',
                     active
                       ? 'border-foreground/15 bg-muted/60'
                       : 'border-transparent bg-muted/20 hover:bg-muted/40',
@@ -266,67 +266,77 @@ export function CashAndVerticalsPanel({
       {/* Bottom: Service Verticals Horizontal Bars + Dual Minimal Arc Gauges */}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-12 md:items-center">
         <div className="space-y-3 md:col-span-7">
-          <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
-            <span>Service Verticals</span>
-            <span>
+          <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+            <span>Service verticals</span>
+            <span className="font-mono tabular-nums">
               Total ৳{(totalInvoiced / 1000).toFixed(0)}k
             </span>
           </div>
 
-          <div className="space-y-2.5">
-            {categories.map((cat, idx) => {
-              const active = hoveredStream === cat.name
-              const dimmed = hoveredStream !== null && !active
-              const relativeWidth = Math.max(8, Math.round((cat.percentage / maxCategoryPct) * 100))
-              const barTone = STREAM_BAR_CLASSES[idx % STREAM_BAR_CLASSES.length]
+          {categories.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-border py-6 px-4 text-center">
+              <p className="text-xs font-medium text-foreground">
+                No billed service verticals yet
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Issue an invoice to track revenue mix across services.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {categories.map((cat, idx) => {
+                const dimmed = hoveredStream !== null && hoveredStream !== cat.name
+                const relativeWidth = Math.max(8, Math.round((cat.percentage / maxCategoryPct) * 100))
+                const barTone = STREAM_BAR_CLASSES[idx % STREAM_BAR_CLASSES.length]
 
-              return (
-                <div
-                  key={cat.name}
-                  onMouseEnter={() => setHoveredStream(cat.name)}
-                  onMouseLeave={() => setHoveredStream(null)}
-                  className={cn(
-                    'cursor-default space-y-1.5 transition-opacity duration-150',
-                    dimmed && 'opacity-40'
-                  )}
-                >
-                  <div className="flex items-baseline justify-between gap-2 text-xs">
-                    <span className="truncate font-medium text-foreground">
-                      {cat.name}
-                    </span>
-                    <div className="flex shrink-0 items-baseline gap-2 font-mono text-[11px] tabular-nums">
-                      <span className="text-muted-foreground">
-                        ৳{cat.value.toLocaleString()}
+                return (
+                  <div
+                    key={cat.name}
+                    onMouseEnter={() => setHoveredStream(cat.name)}
+                    onMouseLeave={() => setHoveredStream(null)}
+                    className={cn(
+                      'cursor-default space-y-1.5 transition-opacity duration-150',
+                      dimmed && 'opacity-40'
+                    )}
+                  >
+                    <div className="flex items-baseline justify-between gap-2 text-xs">
+                      <span className="truncate font-medium text-foreground">
+                        {cat.name}
                       </span>
-                      <span className="w-8 text-right font-semibold text-foreground">
-                        {cat.percentage}%
-                      </span>
+                      <div className="flex shrink-0 items-baseline gap-2 font-mono text-xs tabular-nums">
+                        <span className="text-muted-foreground">
+                          ৳{cat.value.toLocaleString()}
+                        </span>
+                        <span className="w-8 text-right font-semibold text-foreground">
+                          {cat.percentage}%
+                        </span>
+                      </div>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-foreground/[0.06]">
+                      <motion.div
+                        initial={reduce ? false : { scaleX: 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={
+                          reduce
+                            ? { duration: 0 }
+                            : {
+                                duration: 0.65,
+                                delay: 0.08 + idx * 0.06,
+                                ease: EASE.entrance,
+                              }
+                        }
+                        style={{
+                          width: `${relativeWidth}%`,
+                          transformOrigin: 'left',
+                        }}
+                        className={cn('h-full rounded-full', barTone)}
+                      />
                     </div>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-foreground/[0.06]">
-                    <motion.div
-                      initial={reduce ? false : { scaleX: 0 }}
-                      animate={{ scaleX: 1 }}
-                      transition={
-                        reduce
-                          ? { duration: 0 }
-                          : {
-                              duration: 0.65,
-                              delay: 0.08 + idx * 0.06,
-                              ease: EASE.entrance,
-                            }
-                      }
-                      style={{
-                        width: `${relativeWidth}%`,
-                        transformOrigin: 'left',
-                      }}
-                      className={cn('h-full rounded-full', barTone)}
-                    />
-                  </div>
-                </div>
-              )
-            })}
-          </div>
+                )
+              })}
+            </div>
+          )}
         </div>
 
         {/* Dual Efficiency Arcs */}
