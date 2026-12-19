@@ -5,7 +5,6 @@ import {
   Coins,
   Download,
   Upload,
-  RefreshCw,
   Trash2,
   Cloud,
   FileSpreadsheet,
@@ -19,7 +18,6 @@ import { CURRENCIES, DEFAULT_CATEGORIES, CategoryDefinition } from '@/lib/money-
 import {
   exportDataAsJSON,
   importDataFromJSON,
-  resetToSampleData,
   clearAllData,
   exportTransactionsAsCSV,
 } from '@/lib/money-management/storage';
@@ -116,17 +114,11 @@ export function SettingsView({
     }
   };
 
-  const handleResetSampleData = () => {
-    if (confirm('Load sample demonstration data? Any existing edits will be replaced with rich default demo figures.')) {
-      const sample = resetToSampleData();
-      onReloadData(sample);
-    }
-  };
-
-  const handleClearAll = () => {
+  const handleClearAll = async () => {
     if (confirm('Are you sure you want to completely erase all transactions, accounts, and budgets? This cannot be undone unless you have a backup.')) {
       const blank = clearAllData();
       onReloadData(blank);
+      await saveCeoFinanceDataServer(blank).catch(() => {});
     }
   };
 
@@ -457,18 +449,8 @@ export function SettingsView({
           <Button
             variant="outline"
             size="sm"
-            onClick={handleResetSampleData}
-            className="text-xs font-semibold gap-2"
-          >
-            <RefreshCw className="w-3.5 h-3.5 text-amber-500" />
-            <span>Load Sample Demo Data</span>
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
             onClick={handleClearAll}
-            className="text-xs font-semibold gap-2 border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10"
+            className="text-xs font-semibold gap-2 border-destructive/30 text-destructive hover:bg-destructive/10"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>Clear All Data</span>

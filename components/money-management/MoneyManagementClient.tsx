@@ -25,7 +25,12 @@ import {
   UserSettings,
 } from '@/lib/money-management/types';
 import { CategoryDefinition } from '@/lib/money-management/constants';
-import { loadFinanceData, saveFinanceData } from '@/lib/money-management/storage';
+import {
+  INITIAL_EMPTY_DATA,
+  clearLegacyFinanceCache,
+  loadFinanceData,
+  saveFinanceData,
+} from '@/lib/money-management/storage';
 import { formatCurrency, getTodayDateString } from '@/lib/money-management/utils';
 import {
   getCeoFinanceDataServer,
@@ -71,17 +76,19 @@ export function MoneyManagementClient() {
   const [isSyncing, setIsSyncing] = useState(false);
   const syncTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Load finance data on initial mount (check server vault first, fallback to localStorage)
+  // Load finance data on initial mount (server database is source of truth; clear legacy v1 demo cache)
   useEffect(() => {
     let isMounted = true;
 
     async function initData() {
+      clearLegacyFinanceCache();
       try {
         const serverResult = await getCeoFinanceDataServer();
-        if (serverResult && serverResult.success && serverResult.data) {
+        if (serverResult && serverResult.success) {
+          const resolved = serverResult.data ?? INITIAL_EMPTY_DATA;
           if (isMounted) {
-            setData(serverResult.data);
-            saveFinanceData(serverResult.data);
+            setData(resolved);
+            saveFinanceData(resolved);
             return;
           }
         }
@@ -89,7 +96,7 @@ export function MoneyManagementClient() {
         console.error('Failed to load server CEO finance data:', err);
       }
 
-      // Fallback to client localStorage or initial data
+      // Fallback to client localStorage only when server is unreachable
       if (isMounted) {
         const local = loadFinanceData();
         setData(local);
