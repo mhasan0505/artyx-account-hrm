@@ -116,17 +116,19 @@
     "@cloudflare/vite-plugin": "beta",
     "cf": "latest"
   },
-  "onlyBuiltDependencies": [
-    "@prisma/client",
-    "@prisma/engines",
-    "bcryptjs",
-    "core-js",
-    "esbuild",
-    "msw",
-    "prisma",
-    "sharp",
-    "unrs-resolver",
-    "workerd"
-  ],
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "bcryptjs",
+      "core-js",
+      "esbuild",
+      "msw",
+      "prisma",
+      "sharp",
+      "unrs-resolver",
+      "workerd"
+    ]
+  },
   "type": "module"
 }
