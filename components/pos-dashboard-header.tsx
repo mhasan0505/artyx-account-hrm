@@ -78,7 +78,6 @@ export function PosDashboardHeader({
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
-  // Derive breadcrumbs from navData using longest prefix match
   const breadcrumbs = React.useMemo(() => {
     if (!pathname || pathname === '/') {
       return [{ label: 'Agency Overview', href: '/' }, { label: 'Dashboard', href: '/' }]
@@ -124,7 +123,6 @@ export function PosDashboardHeader({
       ]
     }
 
-    // Fallback based on pathname segments
     const segments = pathname.split('/').filter(Boolean)
     return segments.map((seg, idx) => ({
       label: seg.charAt(0).toUpperCase() + seg.slice(1).replace(/-/g, ' '),
@@ -143,19 +141,18 @@ export function PosDashboardHeader({
       <CommandPalette open={cmdOpen} onOpenChangeAction={setCmdOpen} />
       <header
         className={cn(
-          'sticky top-0 z-20 flex h-16 w-full max-w-full shrink-0 items-center justify-between gap-2.5 sm:gap-3 border-b border-border/80 bg-card/95 backdrop-blur-md px-3 sm:px-5 shadow-xs transition-colors print:hidden overflow-hidden',
+          'sticky top-0 z-20 flex h-16 w-full max-w-full shrink-0 items-center justify-between gap-2.5 sm:gap-3 border-b border-border bg-card px-3 sm:px-5 print:hidden overflow-x-clip',
           className
         )}
       >
         {/* Left: Sidebar Trigger & Breadcrumbs */}
         <div className="flex items-center gap-2.5 shrink-0 min-w-0">
-          <SidebarTrigger className="-ml-1 size-9 rounded-xl border border-border bg-card hover:bg-muted/60 text-foreground active:scale-95 shadow-2xs flex items-center justify-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary shrink-0" />
+          <SidebarTrigger className="-ml-1 size-9 rounded-lg border border-border bg-card hover:bg-muted text-foreground active:translate-y-px flex items-center justify-center transition-[background-color,transform] duration-150 cursor-pointer shrink-0" />
           <Separator
             orientation="vertical"
             className="hidden sm:block bg-border data-vertical:h-5 data-vertical:self-auto shrink-0"
           />
 
-          {/* Breadcrumbs */}
           <div className="hidden sm:flex items-center pl-1 shrink-0 max-w-xs md:max-w-sm lg:max-w-md overflow-hidden">
             <Breadcrumb>
               <BreadcrumbList className="flex flex-nowrap whitespace-nowrap items-center gap-1.5 text-xs font-medium text-muted-foreground">
@@ -168,18 +165,20 @@ export function PosDashboardHeader({
                       )}
                       <BreadcrumbItem className="shrink-0 whitespace-nowrap">
                         {isLast ? (
-                          <BreadcrumbPage className="font-bold text-foreground text-xs whitespace-nowrap truncate max-w-40 inline-block">
+                          <BreadcrumbPage className="font-semibold text-foreground text-xs whitespace-nowrap truncate max-w-44 inline-block">
                             {crumb.label}
                           </BreadcrumbPage>
                         ) : crumb.href !== '#' ? (
                           <BreadcrumbLink
                             href={crumb.href}
-                            className="text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap truncate max-w-36 inline-block"
+                            className="text-muted-foreground hover:text-foreground transition-colors duration-150 whitespace-nowrap truncate max-w-36 inline-block"
                           >
                             {crumb.label}
                           </BreadcrumbLink>
                         ) : (
-                          <span className="text-muted-foreground/70 whitespace-nowrap truncate max-w-36 inline-block">{crumb.label}</span>
+                          <span className="text-muted-foreground whitespace-nowrap truncate max-w-36 inline-block">
+                            {crumb.label}
+                          </span>
                         )}
                       </BreadcrumbItem>
                     </React.Fragment>
@@ -190,55 +189,52 @@ export function PosDashboardHeader({
           </div>
         </div>
 
-        {/* Center: Search trigger with ⌘ K shortcut hint */}
+        {/* Center: Command Search Trigger */}
         <button
           type="button"
           onClick={() => setCmdOpen(true)}
-          className="hidden min-w-32 max-w-sm flex-1 cursor-pointer items-center gap-2.5 rounded-xl border border-input bg-muted/30 hover:bg-muted/60 hover:border-primary/40 active:scale-[0.99] px-3.5 h-9 text-xs text-muted-foreground shadow-2xs transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary lg:flex"
+          className="hidden min-w-32 max-w-sm flex-1 cursor-pointer items-center gap-2.5 rounded-lg border border-input bg-background hover:bg-muted/60 hover:border-ring/50 active:translate-y-px px-3 h-9 text-xs text-muted-foreground transition-[background-color,border-color,transform] duration-150 lg:flex"
         >
           <SearchIcon className="size-3.5 text-muted-foreground shrink-0" />
           <span className="flex-1 text-left text-muted-foreground text-xs truncate">
-            Search clients, invoices, projects...
+            Search clients, invoices, projects…
           </span>
-          <kbd className="pointer-events-none rounded-lg border border-border bg-card px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground shadow-2xs font-mono shrink-0">
-            ⌘ K
+          <kbd className="pointer-events-none rounded-md border border-border bg-card px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground font-mono shrink-0">
+            ⌘&nbsp;K
           </kbd>
         </button>
 
-        {/* Right: Agency Financial Context, Actions, Notifications, Profile */}
+        {/* Right: Financial Context, Actions, Notifications, Profile */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Currency Pill: BDT (৳) */}
           <div
-            className="hidden xl:inline-flex items-center gap-1.5 px-2.5 h-8.5 rounded-xl border border-border/80 bg-muted/40 text-xs font-semibold text-foreground shadow-2xs select-none"
-            title="Accounting Currency: Bangladeshi Taka (BDT ৳)"
+            className="hidden xl:inline-flex items-center gap-1.5 px-2.5 h-9 rounded-lg border border-border bg-background text-xs font-medium text-foreground select-none tabular-nums"
+            title="Accounting currency: Bangladeshi Taka (BDT ৳)"
           >
-            <span className="text-primary font-black text-sm">৳</span>
-            <span className="tracking-tight text-xs font-mono font-bold">BDT</span>
+            <span className="text-primary font-semibold">৳</span>
+            <span className="text-xs font-mono font-medium">BDT</span>
           </div>
 
-          {/* Agency P&L Quick Status Link */}
           <Link
             href="/finances/profit-loss"
-            className="hidden 2xl:inline-flex items-center gap-1.5 px-3 h-8.5 rounded-xl border border-border/80 bg-muted/40 hover:bg-muted text-xs font-semibold text-foreground transition-all cursor-pointer shadow-2xs"
-            title="Real-Time Agency P&L Intelligence"
+            className="hidden 2xl:inline-flex items-center gap-1.5 px-3 h-9 rounded-lg border border-border bg-background hover:bg-muted text-xs font-medium text-foreground transition-colors duration-150 cursor-pointer whitespace-nowrap"
+            title="Real-time Agency P&L Intelligence"
           >
             <TrendingUp className="size-3.5 text-primary" />
-            <span className="text-[11px] font-mono tracking-tight text-foreground font-bold">P&L Intelligence</span>
+            <span>P&amp;L report</span>
           </Link>
 
-          {/* Agency Quick Create Menu */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-border hover:border-primary/40 bg-card hover:bg-muted/60 active:scale-95 px-3 h-8.5 text-xs font-semibold text-foreground shadow-2xs transition-all cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-input bg-card hover:bg-muted active:translate-y-px px-3 h-9 text-xs font-medium text-foreground transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap"
               >
-                <Plus className="size-3.5 stroke-[2.5] text-primary" />
-                <span>Quick Create</span>
+                <Plus className="size-3.5 text-primary" />
+                <span>Quick create</span>
                 <ChevronDown className="size-3 text-muted-foreground ml-0.5" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56 p-1.5 shadow-xl border-border/80 rounded-xl">
+            <DropdownMenuContent align="end" className="w-56 p-1.5 border-border rounded-xl shadow-md dark:shadow-none">
               <DropdownMenuItem asChild className="cursor-pointer rounded-lg py-2">
                 <Link href="/invoices/new" className="flex items-center gap-2.5 font-medium">
                   <FileText className="size-4 text-primary" />
@@ -272,28 +268,25 @@ export function PosDashboardHeader({
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {/* Primary Quick Invoice Action Button */}
           <Link
             href="/invoices/new"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground active:scale-95 px-3.5 h-8.5 text-xs font-bold shadow-2xs transition-all cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground active:translate-y-px px-3.5 h-9 text-xs font-semibold transition-[background-color,transform] duration-150 cursor-pointer shrink-0 whitespace-nowrap"
           >
-            <Plus className="size-3.5 stroke-[3]" />
+            <Plus className="size-3.5 stroke-[2.5]" />
             <span>Invoice</span>
           </Link>
 
-          {/* Mobile Search Button (< lg) */}
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setCmdOpen(true)}
-            className="size-8.5 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/60 active:scale-95 shadow-2xs transition-all cursor-pointer lg:hidden focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+            className="size-9 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted lg:hidden"
             aria-label="Search"
             title="Search"
           >
             <SearchIcon className="size-3.5" />
           </Button>
 
-          {/* Real-time Team Chat Trigger */}
           <button
             type="button"
             onClick={() => {
@@ -301,28 +294,26 @@ export function PosDashboardHeader({
                 window.dispatchEvent(new CustomEvent('artyx-open-chat'))
               }
             }}
-            className="size-8.5 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/60 active:scale-95 flex items-center justify-center shadow-2xs transition-all shrink-0 cursor-pointer"
-            title="Real-time Team Chat (Socket.io)"
-            aria-label="Real-time Team Chat"
+            className="size-9 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted active:translate-y-px flex items-center justify-center transition-[background-color,color,transform] duration-150 shrink-0 cursor-pointer"
+            title="Team chat"
+            aria-label="Team chat"
           >
             <MessageSquare className="size-3.5" />
           </button>
 
-          {/* Agency Notifications Feed */}
-          <HeaderNotifications triggerClassName="size-8.5 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/60 active:scale-95 shadow-2xs data-[state=open]:bg-muted data-[state=open]:text-foreground transition-all" />
+          <HeaderNotifications triggerClassName="size-9 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted active:translate-y-px data-[state=open]:bg-muted data-[state=open]:text-foreground transition-[background-color,color,transform] duration-150" />
 
-          {/* Settings Shortcut */}
           {canAccessSettings && (
             <Link
               href="/settings"
-              className="size-8.5 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/60 active:scale-95 flex items-center justify-center shadow-2xs transition-all shrink-0"
-              title="Agency Settings"
+              className="size-9 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted active:translate-y-px flex items-center justify-center transition-[background-color,color,transform] duration-150 shrink-0"
+              title="Agency settings"
+              aria-label="Agency settings"
             >
               <Settings className="size-3.5" />
             </Link>
           )}
 
-          {/* Theme Toggle (Dark / Light) */}
           <ThemeToggle />
 
           <Separator
@@ -330,15 +321,14 @@ export function PosDashboardHeader({
             className="hidden sm:block mx-0.5 bg-border data-vertical:h-5 data-vertical:self-auto shrink-0"
           />
 
-          {/* User Profile Menu */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="flex h-8.5 items-center gap-2 rounded-xl border border-border bg-card px-2 text-foreground hover:bg-muted/60 hover:text-foreground active:scale-95 shadow-2xs outline-none focus-visible:ring-1 focus-visible:ring-primary data-[state=open]:bg-muted cursor-pointer transition-all shrink-0"
+                className="flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-2 text-foreground hover:bg-muted active:translate-y-px data-[state=open]:bg-muted cursor-pointer transition-[background-color,transform] duration-150 shrink-0"
                 aria-label="User profile menu"
               >
-                <span className="relative flex size-6 items-center justify-center rounded-full bg-muted border border-border overflow-hidden shadow-2xs shrink-0">
+                <span className="relative flex size-6 items-center justify-center rounded-full bg-muted border border-border overflow-hidden shrink-0">
                   {userImage ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -349,9 +339,8 @@ export function PosDashboardHeader({
                   ) : (
                     <User className="size-3 text-muted-foreground" />
                   )}
-                  <span className="absolute bottom-0 right-0 size-1.5 rounded-full bg-emerald-500 ring-1 ring-card" />
                 </span>
-                <span className="hidden text-xs font-semibold text-foreground md:inline max-w-28 truncate">
+                <span className="hidden text-xs font-medium text-foreground md:inline max-w-28 truncate">
                   {userName || 'Admin'}
                 </span>
                 <ChevronDown className="size-3 text-muted-foreground shrink-0" />
@@ -359,12 +348,12 @@ export function PosDashboardHeader({
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              className="w-64 p-1.5 shadow-xl border-border rounded-xl"
+              className="w-64 p-1.5 border-border rounded-xl shadow-md dark:shadow-none"
               sideOffset={8}
             >
-              <DropdownMenuLabel className="font-normal p-2.5 bg-muted/40 rounded-lg mb-1 border border-border/50">
+              <DropdownMenuLabel className="font-normal p-2.5 bg-muted/50 rounded-lg mb-1 border border-border">
                 <div className="flex items-center gap-2.5">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-card border border-border overflow-hidden shadow-2xs">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-card border border-border overflow-hidden">
                     {userImage ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -373,17 +362,17 @@ export function PosDashboardHeader({
                         className="size-full object-cover"
                       />
                     ) : (
-                      <User className="size-4.5 text-muted-foreground" />
+                      <User className="size-4 text-muted-foreground" />
                     )}
                   </span>
                   <div className="flex flex-col space-y-0.5 overflow-hidden">
                     <p className="text-sm font-semibold truncate text-foreground leading-tight">
-                      {userName || '—'}
+                      {userName || 'User'}
                     </p>
-                    <p className="text-xs font-semibold text-primary truncate leading-tight">
+                    <p className="text-xs font-medium text-primary truncate leading-tight">
                       {userRole.replace(/_/g, ' ')}
                     </p>
-                    <p className="text-[11px] text-muted-foreground truncate">
+                    <p className="text-xs text-muted-foreground truncate">
                       Artyx Digital ERP
                     </p>
                   </div>
@@ -404,8 +393,8 @@ export function PosDashboardHeader({
                     className="gap-2 cursor-pointer py-2 rounded-lg"
                   >
                     <Link href="/profile#manager-pin">
-                      <KeyRound className="size-4 text-amber-500" />
-                      <span>Security & PIN</span>
+                      <KeyRound className="size-4 text-warning" />
+                      <span>Security &amp; PIN</span>
                     </Link>
                   </DropdownMenuItem>
                 )}
@@ -424,7 +413,7 @@ export function PosDashboardHeader({
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                className="gap-2 cursor-pointer py-2 rounded-lg text-rose-600 focus:text-rose-600 focus:bg-rose-500/10"
+                className="gap-2 cursor-pointer py-2 rounded-lg text-destructive focus:text-destructive focus:bg-destructive/10"
                 onClick={async () => {
                   await performLogoutCleanup()
                   signOut({ callbackUrl: '/login' })

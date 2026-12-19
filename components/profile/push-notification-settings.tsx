@@ -262,7 +262,7 @@ export function PushNotificationSettings() {
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-[#3E7000]/12 dark:bg-[#7FFF00]/12 text-[#3E7000] dark:text-[#7FFF00]">
+          <div className="p-2.5 rounded-lg bg-primary/12 text-primary">
             <BellRing className="size-5" />
           </div>
           <div>

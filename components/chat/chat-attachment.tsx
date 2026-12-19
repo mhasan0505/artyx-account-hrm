@@ -181,7 +181,7 @@ export function ChatAttachmentPreview({
                   download={displayName}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[#7FFF00] hover:underline font-bold"
+                  className="inline-flex items-center gap-1 text-primary hover:underline font-semibold"
                 >
                   <Download className="size-3.5" />
                   <span>Download</span>

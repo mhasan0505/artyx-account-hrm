@@ -79,9 +79,9 @@ export function RevenueRecognitionClient({ data }: { data: OverviewData }) {
   }, [])
 
   const isDark = mounted ? resolvedTheme === 'dark' : true
-  const primaryFill = isDark ? '#7FFF00' : '#3E7000'
-  const deferredFill = isDark ? 'rgba(232, 237, 228, 0.25)' : 'rgba(13, 20, 10, 0.2)'
-  const axisColor = isDark ? '#7D8779' : '#64748B'
+  const primaryFill = isDark ? '#5297FC' : '#144BE2'
+  const deferredFill = isDark ? 'rgba(234, 237, 242, 0.25)' : 'rgba(12, 17, 24, 0.2)'
+  const axisColor = isDark ? '#949AA4' : '#525760'
 
   async function handleRunAllDue() {
     try {

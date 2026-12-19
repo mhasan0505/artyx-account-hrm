@@ -209,14 +209,12 @@ export function AgencyDashboard({ stats }: { stats: AgencyDashboardStats }) {
 
   const todayStamp = React.useMemo(() => {
     const now = new Date()
-    return now
-      .toLocaleDateString('en-US', {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      })
-      .toUpperCase()
+    return now.toLocaleDateString('en-US', {
+      weekday: 'long',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    })
   }, [])
 
   const firstName = React.useMemo(() => {
@@ -253,35 +251,27 @@ export function AgencyDashboard({ stats }: { stats: AgencyDashboardStats }) {
       animate="show"
       className="mx-auto w-full max-w-[1440px] space-y-6 px-2 py-2 sm:px-5 sm:py-4 lg:px-6"
     >
-      {/* 1. MINIMAL EDITORIAL HEADER BAR */}
+      {/* 1. ARCHITECTURAL HEADER BAR (Heading first, no eyebrow above) */}
       <motion.header
         variants={sectionVariants}
-        className="flex flex-col gap-4 border-b border-foreground/[0.08] pb-5 sm:flex-row sm:items-end sm:justify-between"
+        className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between"
       >
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono tracking-wider text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5 text-foreground/80">
-              <span className="size-1.5 rounded-full bg-primary" />
-              ARTYX DIGITAL
-            </span>
-            <span className="opacity-35">/</span>
-            <span>{todayStamp}</span>
-            <span className="opacity-35">/</span>
-            <span>BDT ৳</span>
-          </div>
-
-          <h1 className="text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-[28px] leading-none">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[28px] leading-tight">
             {firstName ? `Executive Overview, ${firstName}` : 'Executive Overview'}
           </h1>
+          <p className="text-xs text-muted-foreground">
+            {todayStamp} in Bangladeshi Taka (BDT ৳)
+          </p>
         </div>
 
-        {/* Clean Minimal Action Strip */}
+        {/* Clean Action Strip */}
         <div className="flex flex-wrap items-center gap-2">
           <CreateClientModal
             trigger={
               <button
                 type="button"
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-foreground/[0.1] bg-card px-3.5 text-xs font-medium text-foreground transition-all duration-150 hover:border-foreground/20 hover:bg-muted/60 active:scale-[0.98]"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-input bg-card px-3.5 text-xs font-medium text-foreground transition-[background-color,border-color,transform] duration-150 hover:bg-muted active:translate-y-px"
               >
                 <Plus className="size-3.5 text-muted-foreground" />
                 <span>Client</span>
@@ -290,16 +280,16 @@ export function AgencyDashboard({ stats }: { stats: AgencyDashboardStats }) {
           />
           <Link
             href="/invoices/new"
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-foreground/[0.1] bg-card px-3.5 text-xs font-medium text-foreground transition-all duration-150 hover:border-foreground/20 hover:bg-muted/60 active:scale-[0.98]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-input bg-card px-3.5 text-xs font-medium text-foreground transition-[background-color,border-color,transform] duration-150 hover:bg-muted active:translate-y-px"
           >
             <Plus className="size-3.5 text-muted-foreground" />
             <span>Invoice</span>
           </Link>
           <Link
             href="/equity/distributions"
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-2xs transition-all duration-150 hover:brightness-105 active:scale-[0.98]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-primary/90 active:translate-y-px"
           >
-            <span>Distribute Profit</span>
+            <span>Distribute profit</span>
             <ArrowUpRight className="size-3.5" />
           </Link>
         </div>
@@ -312,8 +302,8 @@ export function AgencyDashboard({ stats }: { stats: AgencyDashboardStats }) {
           className={cn(
             'flex flex-col gap-2.5 rounded-xl border px-4 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between',
             stats.guardrailSummary.criticalCount > 0
-              ? 'border-rose-500/30 bg-rose-500/[0.06]'
-              : 'border-amber-500/30 bg-amber-500/[0.06]'
+              ? 'border-destructive/30 bg-destructive/8'
+              : 'border-warning/30 bg-warning/8'
           )}
         >
           <div className="flex flex-wrap items-center gap-2.5 min-w-0">
@@ -321,23 +311,22 @@ export function AgencyDashboard({ stats }: { stats: AgencyDashboardStats }) {
               className={cn(
                 'size-3.5 shrink-0',
                 stats.guardrailSummary.criticalCount > 0
-                  ? 'text-rose-500'
-                  : 'text-amber-500'
+                  ? 'text-destructive'
+                  : 'text-warning'
               )}
             />
-            <span className="font-mono text-[11px] font-semibold text-foreground">
+            <span className="text-xs font-semibold text-foreground tabular-nums">
               Guardrails ({stats.guardrailSummary.criticalCount + stats.guardrailSummary.warningCount})
             </span>
-            <span className="hidden text-foreground/25 sm:inline">·</span>
             <span className="truncate text-muted-foreground">
               {stats.guardrailSummary.topBreaches[0].headline}
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-3 text-[11px] font-medium">
+          <div className="flex shrink-0 items-center gap-3 text-xs font-medium">
             <Link
               href="/finances/cashflow-runway"
-              className="text-muted-foreground transition-colors hover:text-foreground"
+              className="text-muted-foreground transition-colors duration-150 hover:text-foreground"
             >
               13-Week Runway
             </Link>
@@ -345,7 +334,7 @@ export function AgencyDashboard({ stats }: { stats: AgencyDashboardStats }) {
               href="/finances/guardrails"
               className="inline-flex items-center gap-1 text-primary hover:underline"
             >
-              <span>Inspect Alerts</span>
+              <span>Inspect alerts</span>
               <ArrowUpRight className="size-3" />
             </Link>
           </div>
@@ -355,22 +344,22 @@ export function AgencyDashboard({ stats }: { stats: AgencyDashboardStats }) {
       {/* 2. SIGNATURE ARCHITECTURAL CENTERPIECE: LEDGER SUMMARY + FINANCIAL HORIZON */}
       <motion.section
         variants={sectionVariants}
-        className="grid grid-cols-1 overflow-hidden rounded-2xl border border-foreground/[0.08] bg-card xl:grid-cols-12"
+        className="grid grid-cols-1 overflow-hidden rounded-xl border border-border bg-card xl:grid-cols-12"
       >
         {/* Left Rail (4 cols): Monumental Net Position + Hairline Executive Stack */}
-        <div className="flex flex-col justify-between border-b border-foreground/[0.08] xl:col-span-4 xl:border-b-0 xl:border-r">
+        <div className="flex flex-col justify-between border-b border-border xl:col-span-4 xl:border-b-0 xl:border-r">
           {/* Primary Hero Anchor Metric */}
           <div className="p-5 sm:p-6">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
-                Net Operating Profit
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-muted-foreground">
+                Net operating profit
               </span>
               <span
                 className={cn(
-                  'rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums',
+                  'rounded-full px-2 py-0.5 font-mono text-xs font-medium tabular-nums',
                   stats.netOperatingProfit >= 0
                     ? 'bg-primary/12 text-primary'
-                    : 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
+                    : 'bg-destructive/12 text-destructive'
                 )}
               >
                 {stats.netOperatingMarginPct}% margin
@@ -416,7 +405,7 @@ export function AgencyDashboard({ stats }: { stats: AgencyDashboardStats }) {
                   prefix="৳"
                   className="font-mono text-sm font-semibold text-foreground"
                 />
-                <ArrowUpRight className="size-3.5 text-muted-foreground/50 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
+                <ArrowUpRight className="size-3.5 text-muted-foreground/50 transition-[transform,color] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
               </div>
             </Link>
 
@@ -430,9 +419,9 @@ export function AgencyDashboard({ stats }: { stats: AgencyDashboardStats }) {
                   <p className="text-xs font-medium text-muted-foreground">
                     Accounts Receivable
                   </p>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground/75">
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     {stats.overdueInvoicesCount && stats.overdueInvoicesCount > 0
-                      ? `${stats.overdueInvoicesCount} overdue · ${stats.collectionEfficiencyPct}% collected`
+                      ? `${stats.overdueInvoicesCount} overdue, ${stats.collectionEfficiencyPct}% collected`
                       : `${stats.collectionEfficiencyPct}% collection efficiency`}
                   </p>
                 </div>
@@ -447,7 +436,7 @@ export function AgencyDashboard({ stats }: { stats: AgencyDashboardStats }) {
                         : 'text-foreground'
                     )}
                   />
-                  <ArrowUpRight className="size-3.5 text-muted-foreground/50 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
+                  <ArrowUpRight className="size-3.5 text-muted-foreground/50 transition-[transform,color] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
                 </div>
               </div>
               <div className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-foreground/[0.06]">
@@ -477,8 +466,8 @@ export function AgencyDashboard({ stats }: { stats: AgencyDashboardStats }) {
                 <p className="text-xs font-medium text-muted-foreground">
                   Partner Capital Pool
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground/75">
-                  {stats.owners.length} partners · {stats.totalEquityAllocated}% allocated
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {stats.owners.length} partners, {stats.totalEquityAllocated}% allocated
                 </p>
               </div>
               <div className="flex items-center gap-2 text-right">
@@ -487,7 +476,7 @@ export function AgencyDashboard({ stats }: { stats: AgencyDashboardStats }) {
                   prefix="৳"
                   className="font-mono text-sm font-semibold text-foreground"
                 />
-                <ArrowUpRight className="size-3.5 text-muted-foreground/50 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
+                <ArrowUpRight className="size-3.5 text-muted-foreground/50 transition-[transform,color] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
               </div>
             </Link>
 
@@ -518,43 +507,43 @@ export function AgencyDashboard({ stats }: { stats: AgencyDashboardStats }) {
                   prefix="৳"
                   className="font-mono text-sm font-semibold text-foreground"
                 />
-                <ArrowUpRight className="size-3.5 text-muted-foreground/50 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
+                <ArrowUpRight className="size-3.5 text-muted-foreground/50 transition-[transform,color] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
               </div>
             </Link>
           </div>
 
           {/* Quiet Operational Telemetry Footer */}
-          <div className="grid grid-cols-3 divide-x divide-foreground/[0.06] border-t border-foreground/[0.06] bg-muted/20">
+          <div className="grid grid-cols-3 divide-x divide-border border-t border-border bg-muted/35">
             <Link
               href="/clients"
-              className="px-4 py-3 text-center transition-colors hover:bg-muted/40"
+              className="px-4 py-3 text-center transition-colors duration-150 hover:bg-muted/65"
             >
               <span className="block font-mono text-base font-semibold tabular-nums text-foreground">
                 {stats.totalClients}
               </span>
-              <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 Clients
               </span>
             </Link>
             <Link
               href="/projects"
-              className="px-4 py-3 text-center transition-colors hover:bg-muted/40"
+              className="px-4 py-3 text-center transition-colors duration-150 hover:bg-muted/65"
             >
               <span className="block font-mono text-base font-semibold tabular-nums text-foreground">
                 {stats.activeProjects}
               </span>
-              <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                In Flight
+              <span className="text-xs text-muted-foreground">
+                In flight
               </span>
             </Link>
             <Link
               href="/hr/employees"
-              className="px-4 py-3 text-center transition-colors hover:bg-muted/40"
+              className="px-4 py-3 text-center transition-colors duration-150 hover:bg-muted/65"
             >
               <span className="block font-mono text-base font-semibold tabular-nums text-foreground">
                 {stats.totalTeamMembers}
               </span>
-              <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 Team
               </span>
             </Link>
@@ -654,8 +643,8 @@ export function AgencyDashboard({ stats }: { stats: AgencyDashboardStats }) {
                             {project.name}
                           </h3>
                         </div>
-                        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
-                          {project.clientName} · {project.serviceCategory}
+                        <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                          {project.clientName}, {project.serviceCategory}
                         </p>
                       </div>
                       <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-foreground">
@@ -694,10 +683,14 @@ export function AgencyDashboard({ stats }: { stats: AgencyDashboardStats }) {
             )}
           </div>
 
-          <div className="mt-5 flex items-center justify-between border-t border-foreground/[0.06] pt-3.5 text-[11px] text-muted-foreground">
+          <div className="mt-5 flex items-center justify-between border-t border-border pt-3.5 text-xs text-muted-foreground">
             <span>{stats.activeProjects} in progress</span>
-            <Link href="/finances/project-profitability" className="hover:text-foreground transition-colors">
-              Project Profitability →
+            <Link
+              href="/finances/project-profitability"
+              className="inline-flex items-center gap-1 hover:text-foreground transition-colors duration-150"
+            >
+              <span>Project profitability</span>
+              <ArrowUpRight className="size-3" />
             </Link>
           </div>
         </div>
@@ -793,20 +786,18 @@ export function AgencyDashboard({ stats }: { stats: AgencyDashboardStats }) {
                           )}
                         />
                         <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-semibold text-foreground transition-colors group-hover:text-primary">
+                          <div className="flex items-center gap-2.5">
+                            <span className="font-mono text-xs font-semibold text-foreground transition-colors duration-150 group-hover:text-primary">
                               {inv.invoiceNumber}
                             </span>
-                            <span className="text-foreground/20">·</span>
                             <span className="truncate text-xs font-medium text-foreground/90">
                               {inv.clientName}
                             </span>
                           </div>
-                          <div className="mt-0.5 flex items-center gap-2 text-[11px] text-muted-foreground">
-                            <span className="font-mono">
+                          <div className="mt-0.5 flex items-center gap-2.5 text-xs text-muted-foreground">
+                            <span className="font-mono tabular-nums">
                               {formatShortDate(inv.issueDate)}
                             </span>
-                            <span className="text-foreground/20">·</span>
                             <span className={cn('font-medium', statusMeta.text)}>
                               {statusMeta.label}
                             </span>
@@ -832,7 +823,7 @@ export function AgencyDashboard({ stats }: { stats: AgencyDashboardStats }) {
                               : 'Settled'}
                           </p>
                         </div>
-                        <ArrowUpRight className="size-3.5 text-muted-foreground/40 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
+                        <ArrowUpRight className="size-3.5 text-muted-foreground/50 transition-[transform,color] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
                       </div>
                     </Link>
                   )
@@ -889,10 +880,10 @@ export function AgencyDashboard({ stats }: { stats: AgencyDashboardStats }) {
               >
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                    <span className="font-mono text-xs font-medium text-muted-foreground">
                       {client.clientCode}
                     </span>
-                    <span className="text-[10px] font-medium text-muted-foreground/80">
+                    <span className="text-xs text-muted-foreground">
                       {client.clientType.replace(/_/g, ' ')}
                     </span>
                   </div>

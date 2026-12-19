@@ -196,7 +196,7 @@ export async function generatePayslipPdf(options: PayslipPdfOptions): Promise<vo
   const {
     payslip,
     companyName = payslip?.employee?.outlet?.name || "Artyx Digital",
-    companyLogo = payslip?.employee?.outlet?.logo || "/artyx-logo.webp",
+    companyLogo = payslip?.employee?.outlet?.logo || "/logo-mark.png",
     entryId = payslip?.id || "",
     fileName,
   } = options;

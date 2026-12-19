@@ -1,6 +1,12 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand (Artyx Cobalt Architectural) · posture: restrained · modes: light+dark · redesign: full · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V4 · weakest: V, app shell keeps sidebar + topbar convention; elevated via cobalt-tinted OKLCH slate ladder, neutral rail icons, and executive ledger centerpiece */
+/* Hallmark · answered F7 · app surfaces share --radius-card across panels and tables for ERP visual consistency */
+
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./tokens.css";
+@import "./base.css" layer(base);
 
 @custom-variant dark (&:is(.dark *));
 
@@ -24,9 +30,13 @@
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
 
-  /* Fixed brand accents — always-lime, independent of light/dark theme */
-  --color-lime: var(--lime-primary);
-  --color-lime-glow: var(--lime-glow);
+  /* Brand accents — Artyx Cobalt & Azure (derived from public/logo_icons.png) */
+  --color-brand: var(--color-accent);
+  --color-brand-ink: var(--color-accent-ink);
+  --color-brand-azure: var(--color-accent-2);
+  --color-paper: var(--color-paper);
+  --color-paper-2: var(--color-paper-2);
+  --color-paper-3: var(--color-paper-3);
 
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -96,39 +106,39 @@
 }
 
 :root {
-  /* Artyx Light Ground: ivory-slate ground (#F6F8F3) */
-  --background: #F6F8F3;
-  --foreground: #0D140A;
+  /* Artyx Cobalt Architectural Light Ground — mapped from app/tokens.css */
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
 
-  /* Crisp white elevated surfaces */
-  --card: #FFFFFF;
-  --card-foreground: #0D140A;
-  --popover: #FFFFFF;
-  --popover-foreground: #0D140A;
+  /* Crisp cobalt-tinted elevated surfaces */
+  --card: var(--color-paper-2);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-paper-2);
+  --popover-foreground: var(--color-ink);
 
-  /* WCAG AA 5.8:1 compliant forest-lime for interactive elements on light */
-  --primary: #3E7000;
-  --primary-foreground: #FFFFFF;
+  /* WCAG AA 6.57:1 Cobalt primary signal (measured from public/logo_icons.png #1A40ED) */
+  --primary: var(--color-accent);
+  --primary-foreground: var(--color-accent-ink);
 
-  /* Clean neutral secondary surfaces */
-  --secondary: #EDEFEA;
-  --secondary-foreground: #0D140A;
+  /* Cobalt-tinted neutral secondary surfaces */
+  --secondary: var(--color-paper-3);
+  --secondary-foreground: var(--color-ink);
 
-  /* High-contrast accessible muted text (>9:1 contrast on white) */
-  --muted: #F1F5F0;
-  --muted-foreground: #374151;
+  /* High-contrast accessible muted text (7.12:1 on card) */
+  --muted: var(--color-paper-3);
+  --muted-foreground: var(--color-muted);
 
-  /* ── Document Print Palette Tokens ── */
-  --print-text-primary: #242424;     /* Regular body text and item descriptions */
-  --print-text-secondary: #3F4652;   /* Labels, metadata, terms, and auxiliary notes */
+  /* ── Document Print Palette Tokens (strictly paper-optimized) ── */
+  --print-text-primary: #1A202C;     /* Regular body text and item descriptions */
+  --print-text-secondary: #434C5E;   /* Labels, metadata, terms, and auxiliary notes */
   --print-text-black: #000000;       /* Fine micro-text, serials, barcodes */
-  --print-brand: #2b6fd6;            /* Current brand blue for headings, totals, borders */
-  --print-brand-dark: #1e3a8a;       /* Deep navy for major titles & table headers */
-  --print-brand-light: #93c5fd;      /* Soft blue for customer strip and sub-borders */
-  --print-border-brand: #2b6fd6;     /* Primary document border */
-  --print-border-light: #93c5fd;     /* Secondary highlight border */
-  --print-border-subtle: #e2e8f0;    /* Muted neutral separator */
-  --print-bg-subtle: #f8fafc;        /* Subtle neutral surface tint */
+  --print-brand: #144BE2;            /* Artyx Cobalt for headings, totals, borders */
+  --print-brand-dark: #0C2ADB;       /* Deep Sapphire for major titles & table headers */
+  --print-brand-light: #93C5FD;      /* Soft azure for customer strip and sub-borders */
+  --print-border-brand: #144BE2;     /* Primary document border */
+  --print-border-light: #93C5FD;     /* Secondary highlight border */
+  --print-border-subtle: #E2E8F0;    /* Muted neutral separator */
+  --print-bg-subtle: #F5F7FB;        /* Subtle cobalt-tinted paper surface */
 
   /* ── Document Print Typography Tokens (Baseline: A4 Invoice standard) ── */
   --print-font-sans: 'Segoe UI', Tahoma, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
@@ -154,108 +164,104 @@
   --print-leading-normal: 1.35;
   --print-leading-relaxed: 1.45;
 
-  /* Light Theme Accent Hover */
-  --accent: #F1F5F0;
-  --accent-foreground: #0D140A;
+  /* Light Theme Accent Hover (quiet neutral surface, never loud fill) */
+  --accent: var(--color-paper-3);
+  --accent-foreground: var(--color-ink);
 
   /* Semantic Status Colors */
-  --destructive: #dc2626;           /* Void / Overdue / Delete */
-  --destructive-foreground: #ffffff;
-  --success: #2e7d32;              /* Paid / Completed */
-  --success-foreground: #ffffff;
-  --warning: #d97706;              /* Pending / Review */
-  --warning-foreground: #ffffff;
+  --destructive: var(--color-error);
+  --destructive-foreground: var(--color-error-ink);
+  --success: var(--color-success);
+  --success-foreground: var(--color-success-ink);
+  --warning: var(--color-warning);
+  --warning-foreground: var(--color-warning-ink);
 
   /* High-definition borders & inputs */
-  --border: #E2E8F0;
-  --input: #CBD5E1;
-  --ring: #3E7000;
+  --border: var(--color-rule);
+  --input: var(--color-rule-2);
+  --ring: var(--color-focus);
 
   /* Universal Analytics Chart Palette */
-  --chart-1: #3E7000;
-  --chart-2: #16a34a;
-  --chart-3: #ca8a04;
-  --chart-4: #0284c7;
-  --chart-5: #e11d48;
+  --chart-1: var(--color-chart-1);
+  --chart-2: var(--color-chart-2);
+  --chart-3: var(--color-chart-3);
+  --chart-4: var(--color-chart-4);
+  --chart-5: var(--color-chart-5);
 
-  --radius: 0.75rem;
+  --radius: var(--radius-card);
 
-  /* SIDEBAR: Light mode crisp architectural surface with emerald-lime accent */
-  --sidebar: #FFFFFF;
-  --sidebar-foreground: #0D140A;
-  --sidebar-primary: #3E7000;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: rgba(62, 112, 0, 0.08);
-  --sidebar-accent-foreground: #3E7000;
-  --sidebar-border: #E2E8F0;
-  --sidebar-ring: #3E7000;
+  /* SIDEBAR: Dedicated calm cobalt-tinted neutral rail */
+  --sidebar: var(--color-sidebar-surface);
+  --sidebar-foreground: var(--color-ink);
+  --sidebar-primary: var(--color-accent);
+  --sidebar-primary-foreground: var(--color-accent-ink);
+  --sidebar-accent: var(--color-accent-soft);
+  --sidebar-accent-foreground: var(--color-accent);
+  --sidebar-border: var(--color-rule);
+  --sidebar-ring: var(--color-focus);
 }
 
 .dark {
-  /* Artyx Dark Ground: Deep obsidian architectural ground (#070B06) */
-  --background: #070B06;
-  --foreground: #F4F6F0;
+  /* Artyx Dark Ground: Midnight cobalt-slate ladder mapped from app/tokens.css */
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
 
-  /* Brand charcoal & deep slate surfaces */
-  --card: #111710;
-  --card-foreground: #F4F6F0;
-  --popover: #151E13;
-  --popover-foreground: #F4F6F0;
+  --card: var(--color-paper-2);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-paper-3);
+  --popover-foreground: var(--color-ink);
 
-  /* High-Voltage Neon Lime (#7FFF00) */
-  --primary: #7FFF00;
-  --primary-foreground: #070B06;
+  --primary: var(--color-accent);
+  --primary-foreground: var(--color-accent-ink);
 
-  /* Dark secondary surfaces */
-  --secondary: #182216;
-  --secondary-foreground: #F4F6F0;
+  --secondary: var(--color-paper-3);
+  --secondary-foreground: var(--color-ink);
 
-  /* Muted background & text */
-  --muted: #131A12;
-  --muted-foreground: #A3ABA0;
+  --muted: var(--color-paper-3);
+  --muted-foreground: var(--color-muted);
 
   /* Document Print Palette Tokens (strictly paper-optimized even in dark mode) */
-  --print-text-primary: #242424;
-  --print-text-secondary: #3F4652;
+  --print-text-primary: #1A202C;
+  --print-text-secondary: #434C5E;
   --print-text-black: #000000;
-  --print-brand: #3E7000;
-  --print-brand-dark: #254400;
-  --print-brand-light: #7FFF00;
-  --print-border-brand: #3E7000;
-  --print-border-light: #7FFF00;
-  --print-border-subtle: #e2e8f0;
-  --print-bg-subtle: #f8fafc;
+  --print-brand: #144BE2;
+  --print-brand-dark: #0C2ADB;
+  --print-brand-light: #93C5FD;
+  --print-border-brand: #144BE2;
+  --print-border-light: #93C5FD;
+  --print-border-subtle: #E2E8F0;
+  --print-bg-subtle: #F5F7FB;
 
-  /* Lime subtle hover state */
-  --accent: rgba(127, 255, 0, 0.12);
-  --accent-foreground: #7FFF00;
+  /* Quiet cobalt-tinted hover state */
+  --accent: var(--color-paper-3);
+  --accent-foreground: var(--color-ink);
 
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --success: #7FFF00;
-  --success-foreground: #070B06;
-  --warning: #f59e0b;
-  --warning-foreground: #070B06;
+  --destructive: var(--color-error);
+  --destructive-foreground: var(--color-error-ink);
+  --success: var(--color-success);
+  --success-foreground: var(--color-success-ink);
+  --warning: var(--color-warning);
+  --warning-foreground: var(--color-warning-ink);
 
-  --border: rgba(127, 255, 0, 0.18);
-  --input: rgba(127, 255, 0, 0.22);
-  --ring: #7FFF00;
+  --border: var(--color-rule);
+  --input: var(--color-rule-2);
+  --ring: var(--color-focus);
 
-  --chart-1: #7FFF00;
-  --chart-2: #4ade80;
-  --chart-3: #fbbf24;
-  --chart-4: #38bdf8;
-  --chart-5: #f43f5e;
+  --chart-1: var(--color-chart-1);
+  --chart-2: var(--color-chart-2);
+  --chart-3: var(--color-chart-3);
+  --chart-4: var(--color-chart-4);
+  --chart-5: var(--color-chart-5);
 
-  /* SIDEBAR: Deep Obsidian Ground */
-  --sidebar: #050804;
-  --sidebar-foreground: #F4F6F0;
-  --sidebar-primary: #7FFF00;
-  --sidebar-primary-foreground: #070B06;
-  --sidebar-accent: rgba(127, 255, 0, 0.14);
-  --sidebar-accent-foreground: #7FFF00;
-  --sidebar-border: rgba(127, 255, 0, 0.14);
-  --sidebar-ring: #7FFF00;
+  /* SIDEBAR: Anchored Obsidian-Cobalt Rail */
+  --sidebar: var(--color-sidebar-surface);
+  --sidebar-foreground: var(--color-ink);
+  --sidebar-primary: var(--color-accent);
+  --sidebar-primary-foreground: var(--color-accent-ink);
+  --sidebar-accent: var(--color-accent-soft);
+  --sidebar-accent-foreground: var(--color-accent);
+  --sidebar-border: var(--color-rule);
+  --sidebar-ring: var(--color-focus);
 }
 
 @layer base {
@@ -263,15 +269,15 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground text-base;
-    overflow-x: hidden;
-    max-width: 100vw;
+    @apply bg-background text-foreground text-base antialiased;
+    font-family: var(--font-body);
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
     width: 100%;
   }
   html {
     @apply font-sans text-base;
-    overflow-x: hidden;
-    max-width: 100vw;
+    overflow-x: clip;
     width: 100%;
   }
 
@@ -281,16 +287,6 @@
   [data-sidebar] [data-sidebar="menu"] svg {
     stroke-width: 1.75;
   }
-}
-
-body {
-  @apply bg-background text-foreground antialiased text-base;
-  /* Use the variable defined in your layout.tsx */
-  font-family: var(--font-geist-sans);
-  text-rendering: optimizeLegibility;
-  overflow-x: hidden;
-  max-width: 100vw;
-  width: 100%;
 }
 
 @layer components {
@@ -311,59 +307,70 @@ body {
   }
 
   .surface-card {
-    @apply rounded-2xl border border-border bg-card text-card-foreground shadow-sm transition-shadow;
+    @apply rounded-xl border border-border bg-card text-card-foreground;
+    box-shadow: var(--shadow-card);
   }
 
-  /* Soft elevated surface — border-light, shadow-led depth (Vector 2) */
+  /* Soft elevated surface — lightness ladder in dark, hairline + light shadow in light */
   .surface-raised {
-    @apply rounded-2xl border border-transparent bg-card text-card-foreground shadow-sm;
+    @apply rounded-xl border border-border/70 bg-card text-card-foreground;
+    box-shadow: var(--shadow-card);
   }
 
   /* Subtle separated band — replaces rigid row borders with background contrast */
   .surface-inset {
-    @apply rounded-xl bg-muted/40;
+    @apply rounded-lg bg-muted/50;
   }
 
-  /* Glassmorphism overlay for modals, drawers, and popovers (Vector 2) */
+  /* Clean modal backdrop */
   .glass-overlay {
-    @apply fixed inset-0 z-50 bg-black/40 backdrop-blur-sm;
+    @apply fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px];
   }
 
-  /* Premium financial total — massive, bold, aligned digits (Vector 3) */
+  /* Financial total — bold, aligned tabular digits */
   .financial-total {
-    @apply text-3xl font-black tracking-tight tabular-nums;
+    @apply text-3xl font-bold tracking-tight tabular-nums;
   }
 
   .financial-total-lg {
-    @apply text-4xl font-black tracking-tight tabular-nums;
+    @apply text-4xl font-bold tracking-tight tabular-nums;
   }
 
-  /* Tactile press feedback for major action buttons (Vector 4) */
+  /* Tactile press feedback — GPU-accelerated transform/opacity only (Floor 2 / Gate 10a) */
   .pressable {
-    @apply transition-all duration-200 hover:brightness-[1.03] active:scale-[0.98];
+    transition: transform var(--dur-micro) var(--ease-out),
+                background-color var(--dur-micro) var(--ease-out),
+                border-color var(--dur-micro) var(--ease-out),
+                opacity var(--dur-micro) var(--ease-out);
+  }
+  .pressable:active {
+    transform: translateY(1px);
   }
 
   .pressable-subtle {
-    @apply transition-all duration-200 active:scale-[0.98];
+    transition: transform var(--dur-micro) var(--ease-out);
+  }
+  .pressable-subtle:active {
+    transform: translateY(1px);
   }
 
-  /* 1. ERP-Specific Inputs: Tight padding, smaller font */
+  /* 1. ERP-Specific Inputs: Constant 1px border, instant inset outline focus */
   .pos-input {
-    @apply flex h-9 w-full rounded-md border border-input bg-card px-3 py-1
-           text-sm shadow-sm transition-colors file:border-0 file:bg-transparent
+    @apply flex h-9 w-full rounded-lg border border-input bg-card px-3 py-1
+           text-sm transition-colors file:border-0 file:bg-transparent
            file:text-sm file:font-medium placeholder:text-muted-foreground
-           focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring;
+           disabled:cursor-not-allowed disabled:opacity-55;
   }
 
   /* 2. Data Table Typography */
   .table-data {
-    @apply text-sm leading-tight py-2 px-4 border-b border-border align-middle;
+    @apply text-sm leading-tight py-2.5 px-4 border-b border-border align-middle;
   }
 
-  /* 3. Specs/Mono Text: For Serial Numbers & Laptop Specs */
+  /* 3. Specs/Mono Text: Strictly for Serial Numbers & Technical Identifiers */
   .technical-data {
-    font-family: var(--font-geist-mono);
-    @apply text-xs tracking-tight text-muted-foreground uppercase;
+    font-family: var(--font-outlier);
+    @apply text-xs tracking-tight text-muted-foreground;
   }
 
   /* 4. Financial Values */
@@ -409,14 +416,15 @@ body {
            dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30;
   }
 
-  /* ON HOLD / DRAFT / TRANSIT (Indigo/Brand Accent) */
+  /* ON HOLD / DRAFT / TRANSIT (Brand Cobalt Accent) */
   .pos-badge-hold,
   .pos-badge-info {
-    @apply bg-indigo-500/10 text-indigo-700 border-indigo-500/25
-           dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30;
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent);
+    border-color: color-mix(in oklch, var(--color-accent) 28%, transparent);
   }
 
-  /* REFUNDED / RETURNED / CANCELLED / ARCHIVED (Neutral Zinc) */
+  /* REFUNDED / RETURNED / CANCELLED / ARCHIVED (Neutral) */
   .pos-badge-refunded,
   .pos-badge-neutral {
     @apply bg-muted text-muted-foreground border-border;
@@ -424,11 +432,18 @@ body {
 
   /* 6. High-Converting POS Terminal "Charge / Complete Sale" Button */
   .btn-pos-checkout {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl
-           bg-success text-success-foreground font-semibold shadow-sm
-           transition-all duration-200 hover:brightness-[1.05] active:scale-[0.98]
-           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success/50
-           disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg
+           bg-success text-success-foreground font-semibold
+           disabled:pointer-events-none disabled:opacity-55;
+    transition: transform var(--dur-micro) var(--ease-out),
+                opacity var(--dur-micro) var(--ease-out),
+                background-color var(--dur-micro) var(--ease-out);
+  }
+  .btn-pos-checkout:hover {
+    opacity: 0.92;
+  }
+  .btn-pos-checkout:active {
+    transform: translateY(1px);
   }
 }
 
@@ -1121,68 +1136,45 @@ body {
 }
 
 /* ─────────────────────────────────────────────────────────────
-   ARTYX DIGITAL MOTION & GENJUTSU UI DESIGN SYSTEM
-   Governed by .agents / design-dna & motion-design guidelines
+   ARTYX DIGITAL MOTION & ARCHITECTURAL INTERACTION LAYER
+   Tokens originate in app/tokens.css
    ───────────────────────────────────────────────────────────── */
 
 :root {
-  /* ── Motion tokens — single source of truth for the whole app ── */
-  --ease-mechanical: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1); /* decelerate into rest */
-  --ease-exit: cubic-bezier(0.4, 0, 1, 1);        /* accelerate away */
-  --ease-inout: cubic-bezier(0.4, 0, 0.2, 1);     /* moves between states */
+  /* Motion aliases mapped to Hallmark tokens */
+  --ease-mechanical: var(--ease-out);
+  --ease-entrance: var(--ease-out);
+  --ease-exit: var(--ease-in);
+  --ease-inout: var(--ease-in-out);
 
-  --duration-instant: 120ms; /* hover / press feedback */
-  --duration-fast: 180ms;    /* micro-interactions */
-  --duration-base: 240ms;    /* UI transition: modal, drawer, tab */
-  --duration-slow: 360ms;    /* page / view transition */
-
-  /* Brand accents */
-  --lime-primary: #7FFF00;
-  --lime-glow: rgba(127, 255, 0, 0.28);
-  --lime-border: rgba(127, 255, 0, 0.18);
+  --duration-instant: var(--dur-micro);
+  --duration-fast: var(--dur-short);
+  --duration-base: 240ms;
+  --duration-slow: var(--dur-long);
 }
 
 @layer components {
-  /* 60fps mechanical interaction utilities */
+  /* 60fps architectural surface — elevation by hairline & lightness, zero glow slop */
   .artyx-card {
     border: 1px solid var(--border);
     background: var(--card);
-    transition: transform var(--duration-base) var(--ease-mechanical),
-                border-color var(--duration-base) var(--ease-mechanical),
-                box-shadow var(--duration-base) var(--ease-mechanical);
-    will-change: transform, box-shadow;
-  }
-
-  .dark .artyx-card:hover {
-    border-color: rgba(127, 255, 0, 0.35);
-    box-shadow: 0 0 25px rgba(127, 255, 0, 0.08), 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow-card);
+    transition: border-color var(--dur-short) var(--ease-out),
+                background-color var(--dur-short) var(--ease-out);
   }
 
   .artyx-glow-border {
-    position: relative;
-  }
-
-  .dark .artyx-glow-border::before {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(135deg, rgba(127, 255, 0, 0.4), transparent 60%);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
+    border: 1px solid var(--border);
   }
 
   .artyx-btn-primary {
-    transition: all var(--duration-fast) var(--ease-mechanical);
+    transition: transform var(--dur-micro) var(--ease-out),
+                background-color var(--dur-micro) var(--ease-out),
+                opacity var(--dur-micro) var(--ease-out);
   }
 
   .artyx-btn-primary:active {
-    transform: scale(0.97);
+    transform: translateY(1px);
   }
 }
 

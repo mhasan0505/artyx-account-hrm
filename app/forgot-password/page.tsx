@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  KeyRound,
   Loader2,
   Mail,
   ShieldAlert,
@@ -101,267 +100,259 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-background">
-      {/* Ambient Brand Lighting (matches Login page) */}
-      <div
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[400px] pointer-events-none opacity-40 dark:opacity-60 blur-3xl"
-        style={{
-          background:
-            'radial-gradient(circle at 50% 20%, oklch(0.62 0.19 255 / 0.35), oklch(0.25 0.08 255 / 0.15) 50%, transparent 80%)',
-        }}
-        aria-hidden="true"
-      />
-      <div
-        className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full pointer-events-none opacity-20 dark:opacity-30 blur-3xl bg-primary/20"
-        aria-hidden="true"
-      />
+    <main className="min-h-dvh flex items-center justify-center p-4 sm:p-6 bg-background">
+      <div className="w-full max-w-[440px] overflow-hidden rounded-xl border border-border bg-card shadow-sm dark:shadow-none">
+        <div className="h-[3px] w-full bg-primary" aria-hidden="true" />
 
-      <div className="w-full max-w-md rounded-2xl border border-border/70 bg-card/90 backdrop-blur-xl shadow-2xl p-8 space-y-6 relative z-10 animate-in fade-in zoom-in-95 duration-300">
-        {/* Brand Header */}
-        <div className="flex flex-col items-center gap-2.5 text-center">
-          <div className="relative">
-            <div className="size-14 rounded-2xl border border-primary/20 bg-background/95 shadow-md flex items-center justify-center overflow-hidden ring-4 ring-primary/10 p-2">
-              <Image
-                src="/artyx-logo.webp"
-                alt="Artyx Digital logo"
-                width={48}
-                height={48}
-                priority
-                unoptimized
-                style={{ width: 'auto', height: 'auto' }}
-                className="object-contain"
-              />
-            </div>
-            <div className="absolute -bottom-1 -right-1 size-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs">
-              <KeyRound className="size-3" />
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <h1 className="text-xl font-bold tracking-tight text-foreground">
-              {step === 'request' ? 'Forgot Password' : 'Reset Your Password'}
-            </h1>
-            <p className="text-xs text-muted-foreground">
-              {step === 'request'
-                ? 'Enter your account email to receive a reset link and 6-digit verification code.'
-                : 'Click the link in your email or enter the 6-digit verification code below.'}
-            </p>
-          </div>
-        </div>
-
-        {/* Step 1: Enter Email */}
-        {step === 'request' && (
-          <form onSubmit={handleRequestReset} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="email"
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-              >
-                Work Email Address
-              </Label>
-              <div className="relative">
-                <Mail className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <Input
-                  id="email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value)
-                    setError(null)
-                  }}
-                  placeholder="name@artyxdigital.com"
-                  autoComplete="email"
-                  className="h-11 pl-10 bg-muted/30 focus-visible:ring-primary text-sm shadow-xs"
+        <div className="p-6 sm:p-8 space-y-6">
+          {/* Brand Header */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="size-10 rounded-lg border border-border bg-background flex items-center justify-center p-1.5 shrink-0">
+                <Image
+                  src="/logo-mark.png"
+                  alt=""
+                  width={32}
+                  height={32}
+                  priority
+                  className="size-full object-contain"
                 />
               </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold tracking-tight text-foreground leading-tight">
+                  Artyx Digital
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Account recovery
+                </p>
+              </div>
             </div>
 
-            {error && (
-              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-xs text-destructive flex items-start gap-2 font-medium">
-                <ShieldAlert className="size-4 shrink-0 mt-0.5" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            <Button
-              type="submit"
-              className="w-full h-11 text-sm font-semibold shadow-md"
-              disabled={loading}
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="mr-2 size-4 animate-spin" />
-                  Sending Reset Instructions…
-                </>
-              ) : (
-                'Send Reset Link & Code'
-              )}
-            </Button>
-
-            <div className="p-3 rounded-lg bg-muted/40 border border-border/70 text-[11px] text-muted-foreground flex items-start gap-2">
-              <ShieldCheck className="size-4 text-primary shrink-0 mt-0.5" />
-              <span>
-                Email password reset is available for all staff roles (Admin, Manager, Accountant, HR, Cashier, Technician).{' '}
-                <strong className="text-foreground">Super Admin</strong> accounts are excluded for security.
-              </span>
+            <div className="border-t border-border pt-4">
+              <h1 className="text-xl font-semibold tracking-tight text-foreground">
+                {step === 'request' ? 'Reset your password' : 'Enter verification code'}
+              </h1>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {step === 'request'
+                  ? 'Enter your work email to receive a reset link and 6-digit verification code.'
+                  : 'Open the link in your email or enter the 6-digit code below.'}
+              </p>
             </div>
-          </form>
-        )}
+          </div>
 
-        {/* Step 2: Enter 6-digit OTP + New Password */}
-        {step === 'verify' && (
-          <form onSubmit={handleVerifyAndReset} className="space-y-4">
-            {infoMessage && (
-              <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-700 dark:text-emerald-400 flex items-start gap-2">
-                <CheckCircle2 className="size-4 shrink-0 mt-0.5" />
-                <span>{infoMessage}</span>
+          {/* Step 1: Enter Email */}
+          {step === 'request' && (
+            <form onSubmit={handleRequestReset} className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="email" className="text-xs font-medium text-foreground">
+                  Work email address
+                </Label>
+                <div className="relative">
+                  <Mail className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    id="email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value)
+                      setError(null)
+                    }}
+                    placeholder="name@artyxdigital.com"
+                    autoComplete="email"
+                    className="h-10 pl-9 bg-background text-sm"
+                  />
+                </div>
               </div>
-            )}
 
-            {devPreview && (
-              <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs space-y-1.5">
-                <p className="font-semibold text-amber-700 dark:text-amber-400">
-                  Local Dev Preview (SMTP not configured)
-                </p>
-                <p className="text-muted-foreground">
-                  6-Digit Code:{' '}
-                  <strong className="font-mono text-foreground text-sm tracking-widest">
-                    {devPreview.otpCode}
-                  </strong>
-                </p>
-                <Link
-                  href={devPreview.resetUrl.replace(/^https?:\/\/[^/]+/, '')}
-                  className="inline-block text-primary hover:underline font-semibold"
+              {error && (
+                <div
+                  role="alert"
+                  className="p-3 rounded-lg bg-destructive/10 border border-destructive/25 text-xs text-destructive flex items-start gap-2 font-medium"
                 >
-                  Open Direct Reset Link →
-                </Link>
+                  <ShieldAlert className="size-4 shrink-0 mt-0.5" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full text-sm font-semibold"
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    <span>Sending reset instructions…</span>
+                  </>
+                ) : (
+                  'Send reset link and code'
+                )}
+              </Button>
+
+              <div className="p-3 rounded-lg bg-muted/60 border border-border text-xs text-muted-foreground flex items-start gap-2.5">
+                <ShieldCheck className="size-4 text-primary shrink-0 mt-0.5" />
+                <span>
+                  Email password reset is available for staff roles (Admin, Manager, Accountant, HR, Cashier, Technician).{' '}
+                  <strong className="font-medium text-foreground">Super Admin</strong> accounts are excluded for security.
+                </span>
               </div>
-            )}
+            </form>
+          )}
 
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="otp"
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-              >
-                6-Digit Verification Code
-              </Label>
-              <Input
-                id="otp"
-                type="text"
-                inputMode="numeric"
-                maxLength={6}
-                required
-                value={otpCode}
-                onChange={(e) => {
-                  setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))
-                  setError(null)
-                }}
-                placeholder="123456"
-                className="h-11 bg-muted/30 text-center font-mono text-lg tracking-[0.35em]"
-              />
-            </div>
+          {/* Step 2: Enter 6-digit OTP + New Password */}
+          {step === 'verify' && (
+            <form onSubmit={handleVerifyAndReset} className="space-y-4">
+              {infoMessage && (
+                <div
+                  role="status"
+                  className="p-3 rounded-lg bg-success/10 border border-success/25 text-xs text-success flex items-start gap-2"
+                >
+                  <CheckCircle2 className="size-4 shrink-0 mt-0.5" />
+                  <span>{infoMessage}</span>
+                </div>
+              )}
 
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="newPassword"
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-              >
-                New Password
-              </Label>
-              <div className="relative">
+              {devPreview && (
+                <div className="p-3 rounded-lg bg-warning/10 border border-warning/30 text-xs space-y-1.5">
+                  <p className="font-semibold text-warning">
+                    Local dev preview (SMTP not configured)
+                  </p>
+                  <p className="text-muted-foreground">
+                    6-digit code:{' '}
+                    <strong className="font-mono text-foreground text-sm tracking-widest tabular-nums">
+                      {devPreview.otpCode}
+                    </strong>
+                  </p>
+                  <Link
+                    href={devPreview.resetUrl.replace(/^https?:\/\/[^/]+/, '')}
+                    className="inline-block text-primary hover:underline font-medium"
+                  >
+                    Open direct reset link
+                  </Link>
+                </div>
+              )}
+
+              <div className="space-y-1.5">
+                <Label htmlFor="otp" className="text-xs font-medium text-foreground">
+                  6-digit verification code
+                </Label>
                 <Input
-                  id="newPassword"
+                  id="otp"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  required
+                  value={otpCode}
+                  onChange={(e) => {
+                    setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))
+                    setError(null)
+                  }}
+                  placeholder="123456"
+                  className="h-10 bg-background text-center font-mono text-base tracking-[0.35em] tabular-nums"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="newPassword" className="text-xs font-medium text-foreground">
+                  New password
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="newPassword"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    value={newPassword}
+                    onChange={(e) => {
+                      setNewPassword(e.target.value)
+                      setError(null)
+                    }}
+                    placeholder="At least 6 characters"
+                    className="pr-10 h-10 bg-background text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((p) => !p)}
+                    className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="confirmPassword" className="text-xs font-medium text-foreground">
+                  Confirm new password
+                </Label>
+                <Input
+                  id="confirmPassword"
                   type={showPassword ? 'text' : 'password'}
                   required
                   minLength={6}
-                  value={newPassword}
+                  value={confirmPassword}
                   onChange={(e) => {
-                    setNewPassword(e.target.value)
+                    setConfirmPassword(e.target.value)
                     setError(null)
                   }}
-                  placeholder="Min. 6 characters"
-                  className="pr-10 h-11 bg-muted/30 text-sm font-mono"
+                  placeholder="Re-enter new password"
+                  className="h-10 bg-background text-sm"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((p) => !p)}
-                  className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground"
-                  tabIndex={-1}
+              </div>
+
+              {error && (
+                <div
+                  role="alert"
+                  className="p-3 rounded-lg bg-destructive/10 border border-destructive/25 text-xs text-destructive font-medium"
                 >
-                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="confirmPassword"
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-              >
-                Confirm New Password
-              </Label>
-              <Input
-                id="confirmPassword"
-                type={showPassword ? 'text' : 'password'}
-                required
-                minLength={6}
-                value={confirmPassword}
-                onChange={(e) => {
-                  setConfirmPassword(e.target.value)
-                  setError(null)
-                }}
-                placeholder="Re-enter new password"
-                className="h-11 bg-muted/30 text-sm font-mono"
-              />
-            </div>
-
-            {error && (
-              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-xs text-destructive text-center font-medium">
-                {error}
-              </div>
-            )}
-
-            <Button
-              type="submit"
-              className="w-full h-11 text-sm font-semibold shadow-md"
-              disabled={loading}
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="mr-2 size-4 animate-spin" />
-                  Updating Password…
-                </>
-              ) : (
-                'Reset Password'
+                  {error}
+                </div>
               )}
-            </Button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setStep('request')
-                setError(null)
-                setOtpCode('')
-              }}
-              className="w-full text-center text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full text-sm font-semibold"
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    <span>Updating password…</span>
+                  </>
+                ) : (
+                  'Reset password'
+                )}
+              </Button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setStep('request')
+                  setError(null)
+                  setOtpCode('')
+                }}
+                className="w-full text-center text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                Use a different email or resend code
+              </button>
+            </form>
+          )}
+
+          {/* Back to Login */}
+          <div className="pt-4 border-t border-border">
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors duration-150"
             >
-              Use a different email or resend code
-            </button>
-          </form>
-        )}
-
-        {/* Back to Login */}
-        <div className="pt-2 border-t border-border/60 text-center">
-          <Link
-            href="/login"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <ArrowLeft className="size-3.5" />
-            Back to Sign In
-          </Link>
+              <ArrowLeft className="size-3.5" />
+              <span>Back to sign in</span>
+            </Link>
+          </div>
         </div>
       </div>
-    </div>
+    </main>
   )
 }

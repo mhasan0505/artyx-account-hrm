@@ -104,7 +104,7 @@ export const SAMPLE_POS_METADATA: ReportMetadata = {
   companyAddress: 'Level 4, House 12, Road 4, Sector 3, Uttara, Dhaka-1230',
   companyPhone: '+880 1800-000000',
   companyEmail: 'admin@artyxdigital.com',
-  companyLogo: '/artyx-logo.webp',
+  companyLogo: '/logo-mark.png',
   preparedBy: 'Lead Cashier & Audit Officer',
   approvedBy: 'Director of Finance & Retail Operations',
 }

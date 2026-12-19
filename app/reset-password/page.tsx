@@ -8,7 +8,6 @@ import {
   ArrowLeft,
   Eye,
   EyeOff,
-  KeyRound,
   Loader2,
   ShieldAlert,
 } from 'lucide-react'
@@ -95,155 +94,153 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-background">
-      {/* Ambient Brand Lighting */}
-      <div
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[400px] pointer-events-none opacity-40 dark:opacity-60 blur-3xl"
-        style={{
-          background:
-            'radial-gradient(circle at 50% 20%, oklch(0.62 0.19 255 / 0.35), oklch(0.25 0.08 255 / 0.15) 50%, transparent 80%)',
-        }}
-        aria-hidden="true"
-      />
+    <main className="min-h-dvh flex items-center justify-center p-4 sm:p-6 bg-background">
+      <div className="w-full max-w-[440px] overflow-hidden rounded-xl border border-border bg-card shadow-sm dark:shadow-none">
+        <div className="h-[3px] w-full bg-primary" aria-hidden="true" />
 
-      <div className="w-full max-w-md rounded-2xl border border-border/70 bg-card/90 backdrop-blur-xl shadow-2xl p-8 space-y-6 relative z-10 animate-in fade-in zoom-in-95 duration-300">
-        {/* Brand Header */}
-        <div className="flex flex-col items-center gap-2.5 text-center">
-          <div className="relative">
-            <div className="size-14 rounded-2xl border border-primary/20 bg-background/95 shadow-md flex items-center justify-center overflow-hidden ring-4 ring-primary/10 p-2">
-              <Image
-                src="/artyx-logo.webp"
-                alt="Artyx Digital logo"
-                width={48}
-                height={48}
-                priority
-                unoptimized
-                style={{ width: 'auto', height: 'auto' }}
-                className="object-contain"
-              />
-            </div>
-            <div className="absolute -bottom-1 -right-1 size-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs">
-              <KeyRound className="size-3" />
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <h1 className="text-xl font-bold tracking-tight text-foreground">
-              Set New Password
-            </h1>
-            {accountInfo && (
-              <p className="text-xs text-muted-foreground">
-                Resetting password for <strong className="text-foreground">{accountInfo.name}</strong> ({accountInfo.email})
-              </p>
-            )}
-          </div>
-        </div>
-
-        {checking ? (
-          <div className="py-10 flex flex-col items-center gap-3 text-muted-foreground">
-            <Loader2 className="size-6 animate-spin text-primary" />
-            <span className="text-xs font-medium">Verifying reset link…</span>
-          </div>
-        ) : !tokenValid ? (
+        <div className="p-6 sm:p-8 space-y-6">
+          {/* Brand Header */}
           <div className="space-y-4">
-            <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/25 text-xs text-destructive flex items-start gap-2.5">
-              <ShieldAlert className="size-4 shrink-0 mt-0.5" />
-              <span>{tokenError || 'This password reset link is invalid or expired.'}</span>
+            <div className="flex items-center gap-3">
+              <div className="size-10 rounded-lg border border-border bg-background flex items-center justify-center p-1.5 shrink-0">
+                <Image
+                  src="/logo-mark.png"
+                  alt=""
+                  width={32}
+                  height={32}
+                  priority
+                  className="size-full object-contain"
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold tracking-tight text-foreground leading-tight">
+                  Artyx Digital
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Password update
+                </p>
+              </div>
             </div>
-            <Button asChild className="w-full h-11 text-sm font-semibold">
-              <Link href="/forgot-password">Request a New Reset Link</Link>
-            </Button>
+
+            <div className="border-t border-border pt-4">
+              <h1 className="text-xl font-semibold tracking-tight text-foreground">
+                Set a new password
+              </h1>
+              {accountInfo && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Updating access for <strong className="font-medium text-foreground">{accountInfo.name}</strong> ({accountInfo.email})
+                </p>
+              )}
+            </div>
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="newPassword"
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+
+          {checking ? (
+            <div className="py-10 flex flex-col items-center gap-3 text-muted-foreground">
+              <Loader2 className="size-5 animate-spin text-primary" />
+              <span className="text-xs font-medium">Verifying reset link…</span>
+            </div>
+          ) : !tokenValid ? (
+            <div className="space-y-4">
+              <div
+                role="alert"
+                className="p-3.5 rounded-lg bg-destructive/10 border border-destructive/25 text-xs text-destructive flex items-start gap-2.5"
               >
-                New Password
-              </Label>
-              <div className="relative">
+                <ShieldAlert className="size-4 shrink-0 mt-0.5" />
+                <span>{tokenError || 'This password reset link is invalid or expired.'}</span>
+              </div>
+              <Button asChild size="lg" className="w-full text-sm font-semibold">
+                <Link href="/forgot-password">Request a new reset link</Link>
+              </Button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="newPassword" className="text-xs font-medium text-foreground">
+                  New password
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="newPassword"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    autoFocus
+                    value={newPassword}
+                    onChange={(e) => {
+                      setNewPassword(e.target.value)
+                      setFormError(null)
+                    }}
+                    placeholder="At least 6 characters"
+                    className="pr-10 h-10 bg-background text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((p) => !p)}
+                    className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="confirmPassword" className="text-xs font-medium text-foreground">
+                  Confirm new password
+                </Label>
                 <Input
-                  id="newPassword"
+                  id="confirmPassword"
                   type={showPassword ? 'text' : 'password'}
                   required
                   minLength={6}
-                  autoFocus
-                  value={newPassword}
+                  value={confirmPassword}
                   onChange={(e) => {
-                    setNewPassword(e.target.value)
+                    setConfirmPassword(e.target.value)
                     setFormError(null)
                   }}
-                  placeholder="Min. 6 characters"
-                  className="pr-10 h-11 bg-muted/30 text-sm font-mono"
+                  placeholder="Re-enter new password"
+                  className="h-10 bg-background text-sm"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((p) => !p)}
-                  className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground"
-                  tabIndex={-1}
+              </div>
+
+              {formError && (
+                <div
+                  role="alert"
+                  className="p-3 rounded-lg bg-destructive/10 border border-destructive/25 text-xs text-destructive font-medium"
                 >
-                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="confirmPassword"
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-              >
-                Confirm New Password
-              </Label>
-              <Input
-                id="confirmPassword"
-                type={showPassword ? 'text' : 'password'}
-                required
-                minLength={6}
-                value={confirmPassword}
-                onChange={(e) => {
-                  setConfirmPassword(e.target.value)
-                  setFormError(null)
-                }}
-                placeholder="Re-enter new password"
-                className="h-11 bg-muted/30 text-sm font-mono"
-              />
-            </div>
-
-            {formError && (
-              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-xs text-destructive text-center font-medium">
-                {formError}
-              </div>
-            )}
-
-            <Button
-              type="submit"
-              className="w-full h-11 text-sm font-semibold shadow-md"
-              disabled={submitting}
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="mr-2 size-4 animate-spin" />
-                  Saving New Password…
-                </>
-              ) : (
-                'Update Password'
+                  {formError}
+                </div>
               )}
-            </Button>
-          </form>
-        )}
 
-        <div className="pt-2 border-t border-border/60 text-center">
-          <Link
-            href="/login"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <ArrowLeft className="size-3.5" />
-            Back to Sign In
-          </Link>
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full text-sm font-semibold"
+                disabled={submitting}
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    <span>Saving new password…</span>
+                  </>
+                ) : (
+                  'Update password'
+                )}
+              </Button>
+            </form>
+          )}
+
+          <div className="pt-4 border-t border-border">
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors duration-150"
+            >
+              <ArrowLeft className="size-3.5" />
+              <span>Back to sign in</span>
+            </Link>
+          </div>
         </div>
       </div>
-    </div>
+    </main>
   )
 }

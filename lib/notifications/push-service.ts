@@ -45,8 +45,8 @@ export async function notifyUsers(params: NotifyUsersParams): Promise<NotifyUser
     cooldownKey,
     cooldownMinutes = 60,
     tag,
-    icon = '/artyx-logo.png',
-    badge = '/artyx-logo.png',
+    icon = '/logo-mark.png',
+    badge = '/logo-mark.png',
     requireInteraction = false,
   } = params
 

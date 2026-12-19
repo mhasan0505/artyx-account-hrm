@@ -420,7 +420,7 @@ export function TeamChatView({
                     className={cn(
                       'flex items-center justify-between w-full px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-left',
                       isActive
-                        ? 'bg-[#3E7000] text-white dark:bg-[#7FFF00] dark:text-black shadow-2xs'
+                        ? 'bg-primary text-primary-foreground'
                         : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                     )}
                   >
@@ -576,7 +576,7 @@ export function TeamChatView({
                     className={cn(
                       'size-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 uppercase shadow-2xs overflow-hidden',
                       isMe
-                        ? 'bg-[#3E7000] text-white dark:bg-[#7FFF00] dark:text-black'
+                        ? 'bg-primary text-primary-foreground'
                         : 'bg-muted border border-border text-foreground'
                     )}
                   >
@@ -620,7 +620,7 @@ export function TeamChatView({
                         className={cn(
                           'rounded-2xl px-4 py-2.5 text-xs leading-relaxed break-words shadow-2xs',
                           isMe
-                            ? 'bg-[#3E7000] text-white dark:bg-[#7FFF00] dark:text-black rounded-tr-xs font-medium'
+                            ? 'bg-primary text-primary-foreground rounded-tr-xs font-medium'
                             : 'bg-card border border-border/90 text-foreground rounded-tl-xs'
                         )}
                       >
@@ -754,7 +754,7 @@ export function TeamChatView({
                     isUploading
                   }
                   size="sm"
-                  className="bg-[#3E7000] hover:bg-[#346000] text-white dark:bg-[#7FFF00] dark:hover:bg-[#72e600] dark:text-black font-bold rounded-xl h-8 px-3.5 gap-1.5 cursor-pointer shadow-xs"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-lg h-8 px-3.5 gap-1.5 cursor-pointer"
                 >
                   <Send className="size-3.5" />
                   <span>Send</span>
@@ -886,7 +886,7 @@ export function TeamChatView({
               <Button
                 type="submit"
                 disabled={!newChannelName.trim() || creatingChannel}
-                className="bg-[#3E7000] hover:bg-[#346000] text-white dark:bg-[#7FFF00] dark:hover:bg-[#72e600] dark:text-black font-semibold rounded-xl text-xs"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-lg text-xs"
               >
                 {creatingChannel ? 'Creating…' : 'Create Channel'}
               </Button>

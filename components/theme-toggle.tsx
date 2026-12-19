@@ -18,7 +18,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       <Button
         variant="ghost"
         size="icon"
-        className="size-9 rounded-xl border border-border bg-card text-muted-foreground shadow-2xs opacity-50"
+        className="size-9 rounded-lg border border-border bg-card text-muted-foreground opacity-55"
         aria-label="Toggle theme"
       >
         <Moon className="size-3.5" />
@@ -33,14 +33,17 @@ export function ThemeToggle({ className }: { className?: string }) {
       variant="ghost"
       size="icon"
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
-      className={className ?? "size-9 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/60 active:scale-95 shadow-2xs transition-all cursor-pointer"}
+      className={
+        className ??
+        'size-9 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted active:translate-y-px transition-[background-color,color,transform] duration-150 cursor-pointer'
+      }
       aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
       title={`Switch to ${isDark ? 'light' : 'dark'} mode`}
     >
       {isDark ? (
-        <Sun className="size-3.5 text-lime transition-transform duration-200 hover:rotate-45" />
+        <Sun className="size-3.5 text-primary" />
       ) : (
-        <Moon className="size-3.5 text-primary transition-transform duration-200 hover:-rotate-12" />
+        <Moon className="size-3.5 text-primary" />
       )}
     </Button>
   )

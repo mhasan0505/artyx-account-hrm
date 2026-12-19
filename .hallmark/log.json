@@ -1,0 +1,32 @@
+[
+  {
+    "date": "2026-12-20",
+    "mode": "redesign",
+    "depth": "full",
+    "scope": "app",
+    "shape": "app screen",
+    "genre": "modern-minimal",
+    "theme": "brand (Artyx Cobalt Architectural)",
+    "axes": "cobalt-slate/geometrical-sans/cobalt-signal",
+    "posture": "restrained",
+    "modes": "light+dark",
+    "hero": "none (app screen)",
+    "nav": "collapsible architectural sidebar rail + sticky utility topbar",
+    "footer": "quiet sidebar anchor",
+    "imagery": "brand mark (public/logo_icons.png -> public/logo-mark.png, app/icon.png, app/icon.svg, PDF base64)",
+    "photos": [],
+    "entry": "app/globals.css",
+    "fingerprint": "app-screen|cobalt-slate|geometrical-sans|cobalt-signal|restrained|light+dark",
+    "sections": [
+      "App shell (sidebar + utility header)",
+      "Auth screens (login, forgot-password, reset-password)",
+      "Executive Overview ledger centerpiece + financial horizon chart",
+      "Shared UI primitives (button, card, input, table, badge)",
+      "Chat, notifications, print & PDF brand assets"
+    ],
+    "signature": "Executive Overview ledger centerpiece paired with the Financial Horizon cobalt trajectory chart",
+    "waived": [],
+    "answered": ["F7"],
+    "prompt": "added new logo icon in public folder and redesign this system with new brand color with help of hallmark skill"
+  }
+]

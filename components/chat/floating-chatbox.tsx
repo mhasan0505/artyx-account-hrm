@@ -336,7 +336,7 @@ export function FloatingChatbox() {
             setIsMinimized(false)
             setUnreadCount(0)
           }}
-          className="relative group flex items-center gap-2.5 rounded-full bg-[#3E7000] hover:bg-[#346000] text-white dark:bg-[#7FFF00] dark:hover:bg-[#72e600] dark:text-black px-4 py-3 shadow-[0_8px_30px_rgba(62,112,0,0.35)] dark:shadow-[0_8px_30px_rgba(127,255,0,0.25)] transition-all cursor-pointer font-sans"
+          className="relative group flex items-center gap-2.5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-3 shadow-md dark:shadow-none transition-[background-color,transform] duration-150 active:translate-y-px cursor-pointer font-sans"
         >
           <MessageSquare className="size-5" />
           <span className="text-xs font-bold tracking-tight">Team Chat</span>
@@ -550,7 +550,7 @@ export function FloatingChatbox() {
                             className={cn(
                               'size-7 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 uppercase shadow-2xs overflow-hidden',
                               isMe
-                                ? 'bg-[#3E7000] text-white dark:bg-[#7FFF00] dark:text-black'
+                                ? 'bg-primary text-primary-foreground'
                                 : 'bg-muted border border-border text-foreground'
                             )}
                           >
@@ -592,7 +592,7 @@ export function FloatingChatbox() {
                                 className={cn(
                                   'rounded-2xl px-3 py-2 text-xs leading-relaxed break-words shadow-2xs',
                                   isMe
-                                    ? 'bg-[#3E7000] text-white dark:bg-[#7FFF00] dark:text-black rounded-tr-xs font-medium'
+                                    ? 'bg-primary text-primary-foreground rounded-tr-xs font-medium'
                                     : 'bg-muted/70 text-foreground border border-border/80 rounded-tl-xs'
                                 )}
                               >
@@ -712,7 +712,7 @@ export function FloatingChatbox() {
                       isSending ||
                       isUploading
                     }
-                    className="size-9 rounded-xl bg-[#3E7000] hover:bg-[#346000] text-white dark:bg-[#7FFF00] dark:hover:bg-[#72e600] dark:text-black shadow-xs shrink-0 cursor-pointer"
+                    className="size-9 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 cursor-pointer"
                   >
                     <Send className="size-3.5" />
                   </Button>

@@ -77,26 +77,26 @@ export function FinancialHorizonChart({
     () =>
       isDark
         ? {
-            primary: '#7FFF00',
-            revenue: '#E8EDE4',
-            revenueSoft: 'rgba(232, 237, 228, 0.22)',
-            expenses: '#FB7185',
-            expensesMuted: 'rgba(251, 113, 133, 0.42)',
-            grid: 'rgba(244, 246, 240, 0.06)',
-            axis: '#7D8779',
-            cursor: 'rgba(244, 246, 240, 0.035)',
-            refLine: 'rgba(127, 255, 0, 0.28)',
+            primary: '#5297FC',
+            revenue: '#EAEDF2',
+            revenueSoft: 'rgba(234, 237, 242, 0.22)',
+            expenses: '#EA5555',
+            expensesMuted: 'rgba(234, 85, 85, 0.42)',
+            grid: 'rgba(234, 237, 242, 0.07)',
+            axis: '#949AA4',
+            cursor: 'rgba(234, 237, 242, 0.04)',
+            refLine: 'rgba(82, 151, 252, 0.30)',
           }
         : {
-            primary: '#3E7000',
-            revenue: '#0D140A',
-            revenueSoft: 'rgba(13, 20, 10, 0.14)',
-            expenses: '#E11D48',
-            expensesMuted: 'rgba(225, 29, 72, 0.35)',
-            grid: 'rgba(13, 20, 10, 0.06)',
-            axis: '#64748B',
-            cursor: 'rgba(13, 20, 10, 0.03)',
-            refLine: 'rgba(62, 112, 0, 0.25)',
+            primary: '#144BE2',
+            revenue: '#0C1118',
+            revenueSoft: 'rgba(12, 17, 24, 0.14)',
+            expenses: '#C90D23',
+            expensesMuted: 'rgba(201, 13, 35, 0.35)',
+            grid: 'rgba(12, 17, 24, 0.07)',
+            axis: '#525760',
+            cursor: 'rgba(12, 17, 24, 0.03)',
+            refLine: 'rgba(20, 75, 226, 0.28)',
           },
     [isDark]
   )
@@ -155,19 +155,19 @@ export function FinancialHorizonChart({
             <h2 className="text-sm font-semibold tracking-tight text-foreground">
               Financial Horizon
             </h2>
-            <span className="text-[11px] font-mono text-muted-foreground/80">
-              · 6M Window
+            <span className="text-xs font-mono text-muted-foreground">
+              (6M window)
             </span>
             {isProjected ? (
-              <span className="rounded-full border border-foreground/10 bg-muted/60 px-2 py-0.5 text-[10px] font-mono text-muted-foreground">
+              <span className="rounded-full border border-border bg-muted/60 px-2 py-0.5 text-xs font-medium text-muted-foreground">
                 Baseline
               </span>
             ) : null}
           </div>
           <p className="text-xs text-muted-foreground">
             {mode === 'margin'
-              ? `Monthly operating margin efficiency · avg ${avgMargin}%`
-              : `Invoiced revenue, operating burn & net profit · avg ${formatCompactBDT(avgRevenue)}/mo`}
+              ? `Monthly operating margin efficiency, avg ${avgMargin}%`
+              : `Invoiced revenue, operating burn & net profit, avg ${formatCompactBDT(avgRevenue)}/mo`}
           </p>
         </div>
 
@@ -241,7 +241,7 @@ export function FinancialHorizonChart({
                   type="button"
                   onClick={() => toggleSeries(series.key)}
                   className={cn(
-                    'inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-all duration-150',
+                    'inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium transition-[background-color,border-color,color,opacity] duration-150',
                     on
                       ? 'border-foreground/[0.1] bg-muted/40 text-foreground'
                       : 'border-transparent bg-transparent text-muted-foreground/45 line-through hover:text-muted-foreground'
@@ -557,7 +557,7 @@ export function FinancialHorizonChart({
                     strokeWidth={2.25}
                     fill="url(#horizonProfitGrad)"
                     dot={false}
-                    activeDot={{ r: 4.5, strokeWidth: 2, stroke: isDark ? '#070B06' : '#FFFFFF', fill: palette.primary }}
+                    activeDot={{ r: 4.5, strokeWidth: 2, stroke: isDark ? '#070A10' : '#FBFCFE', fill: palette.primary }}
                     animationDuration={reduce ? 0 : 720}
                   />
                 ) : null}
@@ -618,7 +618,7 @@ export function FinancialHorizonChart({
                     return (
                       <div className="min-w-44 rounded-xl border border-foreground/[0.1] bg-popover/95 p-3 text-xs shadow-xl backdrop-blur-md">
                         <div className="mb-1.5 font-mono font-semibold text-foreground">
-                          {label} · Operating Margin
+                          {label} operating margin
                         </div>
                         <div className="flex items-baseline justify-between font-mono tabular-nums">
                           <span className="text-lg font-bold text-primary">

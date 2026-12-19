@@ -41,7 +41,7 @@ export default async function AppLayout({
   return (
     <SidebarProvider>
       <AppSidebar className="print:hidden" />
-      <SidebarInset className="min-w-0 max-w-full overflow-x-hidden">
+      <SidebarInset className="min-w-0 max-w-full overflow-x-clip">
         <PosDashboardHeader
           className="print:hidden"
           userName={userName}
@@ -50,7 +50,7 @@ export default async function AppLayout({
           userRole={userRole}
           userImage={userImage}
         />
-        <div className="flex flex-1 flex-col p-2 sm:p-4 print:block print:p-0 min-w-0 max-w-full overflow-x-hidden">
+        <div className="flex flex-1 flex-col p-2 sm:p-4 print:block print:p-0 min-w-0 max-w-full overflow-x-clip">
           {children}
         </div>
         <NotificationCenterProvider />

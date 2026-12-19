@@ -1,0 +1,22 @@
+{
+  "scanned": "2026-12-20",
+  "findings": {
+    "fonts": "Geist Sans + Geist Mono (geist/font, app/layout.tsx L7-L8)",
+    "palette": "Previous Neon Lime (#7FFF00 / #3E7000) replaced by brand Cobalt (#1A40ED / #0C2ADB / #10C9FC) measured from public/logo_icons.png",
+    "motion": "framer-motion 12 + gsap 3.15 (package.json L53, L56)",
+    "spacing": "Tailwind v4 4pt scale (app/globals.css)",
+    "framework": "Next.js 16 App Router + Tailwind CSS v4 + shadcn/ui (package.json L62, L118)"
+  },
+  "preserve": [
+    "Geist Sans + Geist Mono font stack",
+    "Next.js App Router routes, server actions, forms, and handlers",
+    "Light + Dark dual mode with Dark default",
+    "Document print & PDF layout contracts"
+  ],
+  "introduce": [
+    "Hallmark app-screen design system (app/tokens.css, app/base.css, design.md)",
+    "OKLCH Cobalt Architectural palette re-derived for Light + Dark parity",
+    "New Artyx Digital logo assets derived from public/logo_icons.png",
+    "Hallmark Floor compliance (overflow-x: clip, explicit GPU transitions, sentence-case untracked labels, instant focus rings, zero glow/middle-dot tells)"
+  ]
+}

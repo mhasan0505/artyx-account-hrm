@@ -97,9 +97,9 @@ export function AgencyDashboardCharts({
               variant={chartType === 'area' ? 'default' : 'ghost'}
               size="sm"
               onClick={() => setChartType('area')}
-              className={`h-7 px-2.5 text-xs font-semibold rounded-lg transition-all ${
+              className={`h-7 px-2.5 text-xs font-medium rounded-lg transition-colors duration-150 ${
                 chartType === 'area'
-                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -111,9 +111,9 @@ export function AgencyDashboardCharts({
               variant={chartType === 'bar' ? 'default' : 'ghost'}
               size="sm"
               onClick={() => setChartType('bar')}
-              className={`h-7 px-2.5 text-xs font-semibold rounded-lg transition-all ${
+              className={`h-7 px-2.5 text-xs font-medium rounded-lg transition-colors duration-150 ${
                 chartType === 'bar'
-                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -129,17 +129,17 @@ export function AgencyDashboardCharts({
               {chartType === 'area' ? (
                 <AreaChart data={trends} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
                   <defs>
-                    <linearGradient id="artyxLimeGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#7FFF00" stopOpacity={0.45} />
-                      <stop offset="95%" stopColor="#3E7000" stopOpacity={0.0} />
+                    <linearGradient id="artyxCobaltGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="var(--color-chart-1)" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="var(--color-chart-1)" stopOpacity={0.0} />
                     </linearGradient>
                     <linearGradient id="artyxProfitGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10B981" stopOpacity={0.4} />
-                      <stop offset="95%" stopColor="#10B981" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="var(--color-chart-3)" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="var(--color-chart-3)" stopOpacity={0.0} />
                     </linearGradient>
                     <linearGradient id="artyxExpGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#F43F5E" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#F43F5E" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="var(--color-chart-5)" stopOpacity={0.22} />
+                      <stop offset="95%" stopColor="var(--color-chart-5)" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="currentColor" className="text-border/60" />
@@ -196,17 +196,16 @@ export function AgencyDashboardCharts({
                   <Area
                     type="monotone"
                     dataKey="revenue"
-                    stroke="#3E7000"
-                    strokeWidth={2.5}
+                    stroke="var(--color-chart-1)"
+                    strokeWidth={2.25}
                     fillOpacity={1}
-                    fill="url(#artyxLimeGrad)"
+                    fill="url(#artyxCobaltGrad)"
                     name="Invoiced Revenue"
-                    className="dark:stroke-lime"
                   />
                   <Area
                     type="monotone"
                     dataKey="profit"
-                    stroke="#10B981"
+                    stroke="var(--color-chart-3)"
                     strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#artyxProfitGrad)"
@@ -215,7 +214,7 @@ export function AgencyDashboardCharts({
                   <Area
                     type="monotone"
                     dataKey="expenses"
-                    stroke="#F43F5E"
+                    stroke="var(--color-chart-5)"
                     strokeWidth={1.5}
                     strokeDasharray="4 4"
                     fillOpacity={1}
@@ -261,27 +260,27 @@ export function AgencyDashboardCharts({
                       return null
                     }}
                   />
-                  <Bar dataKey="revenue" name="Revenue" fill="#3E7000" radius={[6, 6, 0, 0]} className="dark:fill-lime" />
-                  <Bar dataKey="profit" name="Net Profit" fill="#10B981" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="expenses" name="Overhead" fill="#F43F5E" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="revenue" name="Revenue" fill="var(--color-chart-1)" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="profit" name="Net Profit" fill="var(--color-chart-3)" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="expenses" name="Overhead" fill="var(--color-chart-5)" radius={[6, 6, 0, 0]} />
                 </BarChart>
               )}
             </ResponsiveContainer>
           </div>
 
           {/* Quick Legend & Summary Stats */}
-          <div className="grid grid-cols-3 gap-2 pt-3 border-t border-border/80 text-center text-xs">
-            <div className="p-2 rounded-xl bg-muted/40">
-              <span className="text-[10px] text-muted-foreground font-mono uppercase block">Total Billing</span>
-              <span className="text-xs font-bold text-foreground font-mono">৳{totalRevenue.toLocaleString()}</span>
+          <div className="grid grid-cols-3 gap-2 pt-3 border-t border-border text-center text-xs">
+            <div className="p-2 rounded-lg bg-muted/50">
+              <span className="text-xs text-muted-foreground block">Total billing</span>
+              <span className="text-xs font-semibold text-foreground font-mono tabular-nums">৳{totalRevenue.toLocaleString()}</span>
             </div>
-            <div className="p-2 rounded-xl bg-muted/40">
-              <span className="text-[10px] text-muted-foreground font-mono uppercase block">Collections</span>
-              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono">{collectionEfficiencyPct}%</span>
+            <div className="p-2 rounded-lg bg-muted/50">
+              <span className="text-xs text-muted-foreground block">Collections</span>
+              <span className="text-xs font-semibold text-success font-mono tabular-nums">{collectionEfficiencyPct}%</span>
             </div>
-            <div className="p-2 rounded-xl bg-muted/40">
-              <span className="text-[10px] text-muted-foreground font-mono uppercase block">Profit Margin</span>
-              <span className="text-xs font-bold text-primary font-mono">{profitMarginPct}%</span>
+            <div className="p-2 rounded-lg bg-muted/50">
+              <span className="text-xs text-muted-foreground block">Profit margin</span>
+              <span className="text-xs font-semibold text-primary font-mono tabular-nums">{profitMarginPct}%</span>
             </div>
           </div>
         </CardContent>
@@ -365,7 +364,7 @@ export function AgencyDashboardCharts({
                 </div>
                 <div className="w-full bg-muted/60 rounded-full h-1.5 overflow-hidden">
                   <div
-                    className="h-full rounded-full transition-all duration-500 ease-out"
+                    className="h-full rounded-full transition-opacity duration-300 ease-out"
                     style={{ width: `${cat.percentage}%`, backgroundColor: cat.color }}
                   />
                 </div>

@@ -8,9 +8,16 @@ import { GeistMono } from 'geist/font/mono'
 import { GeistSans } from 'geist/font/sans'
 
 export const metadata: Metadata = {
-  title: 'Artyx Digital || Agency Financial Management platform',
+  title: 'Artyx Digital | Agency Financial Management Platform',
   description:
     'Internal accounting, client management, real-time profitability, HR, and partner equity management platform for Artyx Digital.',
+  icons: {
+    icon: [
+      { url: '/icon.png', type: 'image/png', sizes: '64x64' },
+      { url: '/icon.svg', type: 'image/svg+xml' },
+    ],
+    apple: '/logo-mark.png',
+  },
 }
 
 export default function RootLayout({
@@ -32,7 +39,7 @@ export default function RootLayout({
       )}
     >
       <head></head>
-      <body className="min-h-full flex flex-col overflow-x-hidden max-w-full">
+      <body className="min-h-full flex flex-col overflow-x-clip w-full">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <Providers>{children}</Providers>
         </ThemeProvider>

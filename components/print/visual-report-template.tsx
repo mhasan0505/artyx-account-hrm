@@ -96,7 +96,7 @@ export const VisualReportTemplate = forwardRef<HTMLDivElement, VisualReportTempl
             <div className="flex justify-between items-start gap-6">
               <div className="flex items-center gap-3">
                 <img
-                  src={metadata.companyLogo || '/artyx-logo.webp'}
+                  src={metadata.companyLogo || '/logo-mark.png'}
                   alt={metadata.companyName || 'Artyx Digital'}
                   className="h-14 w-14 object-contain shrink-0"
                 />

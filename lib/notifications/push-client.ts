@@ -283,8 +283,8 @@ export async function showNativeBrowserNotification(params: {
           actions?: Array<{ action: string; title: string }>
         } = {
           body: params.body,
-          icon: '/artyx-logo.png',
-          badge: '/artyx-logo.png',
+          icon: '/logo-mark.png',
+          badge: '/logo-mark.png',
           tag: params.tag,
           renotify: true,
           requireInteraction: Boolean(params.requireInteraction),
@@ -312,8 +312,8 @@ export async function showNativeBrowserNotification(params: {
   try {
     const notif = new Notification(params.title, {
       body: params.body,
-      icon: '/artyx-logo.png',
-      badge: '/artyx-logo.png',
+      icon: '/logo-mark.png',
+      badge: '/logo-mark.png',
       tag: params.tag,
       requireInteraction: Boolean(params.requireInteraction),
       data,

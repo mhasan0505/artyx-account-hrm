@@ -92,10 +92,10 @@ export function GrowthClient({ data }: { data: GrowthPageData }) {
 
   const isDark = mounted ? resolvedTheme === 'dark' : true
   const chartSlice = data.pipelineForecast.months.slice(0, horizon)
-  const axisColor = isDark ? '#7D8779' : '#64748B'
-  const committedFill = isDark ? '#E8EDE4' : '#0D140A'
-  const weightedRetFill = isDark ? '#7FFF00' : '#3E7000'
-  const weightedProjFill = isDark ? 'rgba(127, 255, 0, 0.35)' : 'rgba(62, 112, 0, 0.35)'
+  const axisColor = isDark ? '#949AA4' : '#525760'
+  const committedFill = isDark ? '#EAEDF2' : '#0C1118'
+  const weightedRetFill = isDark ? '#5297FC' : '#144BE2'
+  const weightedProjFill = isDark ? 'rgba(82, 151, 252, 0.38)' : 'rgba(20, 75, 226, 0.35)'
 
   async function handleCreateOpp(e: React.FormEvent) {
     e.preventDefault()

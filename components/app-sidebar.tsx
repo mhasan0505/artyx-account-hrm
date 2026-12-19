@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useMemo, useEffect, useCallback } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -66,27 +66,18 @@ function CollapsedRouteTooltip({
   if (!isCollapsed) return <>{children}</>
 
   return (
-    <Tooltip delayDuration={0}>
+    <Tooltip delayDuration={800}>
       <TooltipTrigger asChild>
         <div className="w-full flex justify-center">{children}</div>
       </TooltipTrigger>
       <TooltipContent
         side="right"
-        sideOffset={12}
-        className={cn(
-          'z-50 inline-flex items-center gap-2 rounded-xl border border-border bg-popover px-3 py-2 text-xs font-medium text-popover-foreground shadow-2xl backdrop-blur-md',
-          'animate-in fade-in-0 zoom-in-95 data-[side=right]:slide-in-from-left-2 duration-200'
-        )}
+        sideOffset={10}
+        className="z-50 inline-flex items-center gap-2 rounded-lg border border-border bg-popover px-3 py-1.5 text-xs font-medium text-popover-foreground shadow-sm dark:shadow-none"
       >
-        {isActive ? (
-          <span className="relative flex size-1.5 shrink-0">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-            <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
-          </span>
-        ) : (
-          <span className="size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
-        )}
-        <span className="tracking-tight font-medium text-foreground">{item.title}</span>
+        <span className={cn('font-medium', isActive ? 'text-primary' : 'text-foreground')}>
+          {item.title}
+        </span>
       </TooltipContent>
     </Tooltip>
   )
@@ -101,7 +92,7 @@ function NavItemLink({
   isActive: boolean
   onNavigate?: () => void
 }) {
-  const [isHovered, setIsHovered] = useState(false)
+  const reduce = useReducedMotion()
 
   return (
     <Link
@@ -109,40 +100,33 @@ function NavItemLink({
       onClick={onNavigate}
       aria-label={item.title}
       aria-current={isActive ? 'page' : undefined}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
       className={cn(
-        'group/link relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-all duration-200 ease-out isolation-auto active:scale-[0.98]',
-        'group-data-[collapsible=icon]:size-10 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:mx-auto',
-        'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/50',
+        'group/link relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-[background-color,color,transform] duration-150 ease-out active:translate-y-px',
+        'group-data-[collapsible=icon]:size-9 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:mx-auto',
+        'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring focus-visible:transition-none',
         isActive
-          ? 'text-primary font-bold'
-          : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+          ? 'text-primary font-semibold'
+          : 'text-muted-foreground hover:text-foreground hover:bg-muted/70'
       )}
     >
-      {/* Active Indicator with left accent pill */}
+      {/* Active Cobalt Surface + Hairline Accent Bar */}
       {isActive && (
         <motion.div
           layoutId="sidebar-active-indicator"
-          className="absolute inset-0 bg-primary/10 border border-primary/25 dark:border-lime/30 rounded-xl -z-10 shadow-2xs"
-          transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+          className="absolute inset-0 rounded-lg bg-primary/10 border border-primary/20 -z-10"
+          transition={
+            reduce
+              ? { duration: 0 }
+              : { duration: 0.2, ease: [0.16, 1, 0.3, 1] }
+          }
         >
-          <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-primary shadow-[0_0_8px_rgba(127,255,0,0.5)]" />
+          <span className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-r-full bg-primary" />
         </motion.div>
-      )}
-
-      {/* Hover Glow Field */}
-      {isHovered && !isActive && (
-        <motion.div
-          layoutId="sidebar-hover-indicator"
-          className="absolute inset-0 bg-muted/60 border border-border/40 rounded-xl -z-10"
-          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-        />
       )}
 
       <span
         className={cn(
-          'size-4 shrink-0 flex items-center justify-center [&_svg]:size-4 transition-transform duration-200 group-hover/link:scale-110',
+          'size-4 shrink-0 flex items-center justify-center [&_svg]:size-4 transition-colors duration-150',
           isActive
             ? 'text-primary'
             : 'text-muted-foreground group-hover/link:text-foreground'
@@ -151,13 +135,13 @@ function NavItemLink({
         {item.icon}
       </span>
 
-      <span className="flex-1 truncate tracking-tight transition-opacity duration-200 group-data-[collapsible=icon]:hidden">
+      <span className="flex-1 truncate group-data-[collapsible=icon]:hidden">
         {item.title}
       </span>
 
       {item.isPrimary && (
-        <span className="rounded-md bg-primary/10 text-primary dark:bg-lime/15 dark:text-lime border border-primary/25 dark:border-lime/30 px-1.5 py-0.5 text-[9px] font-bold tracking-wider group-data-[collapsible=icon]:hidden">
-          NEW
+        <span className="rounded-md bg-primary/12 text-primary px-1.5 py-0.5 text-[11px] font-medium leading-none group-data-[collapsible=icon]:hidden">
+          New
         </span>
       )}
     </Link>
@@ -188,7 +172,6 @@ function NavDropdownItem({
   }, [item.subItems, pathname])
 
   const [isOpen, setIsOpen] = useState(hasActiveChild)
-  const [isHovered, setIsHovered] = useState(false)
 
   useEffect(() => {
     if (hasActiveChild) setIsOpen(true)
@@ -201,10 +184,10 @@ function NavDropdownItem({
           <button
             type="button"
             className={cn(
-              'relative flex size-10 items-center justify-center rounded-xl p-0 transition-all duration-200 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/50 mx-auto',
+              'relative flex size-9 items-center justify-center rounded-lg p-0 transition-[background-color,color,transform] duration-150 cursor-pointer active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring focus-visible:transition-none mx-auto',
               hasActiveChild
-                ? 'bg-primary/10 border border-primary/30 text-primary font-semibold shadow-xs'
-                : 'bg-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+                ? 'bg-primary/10 border border-primary/25 text-primary font-semibold'
+                : 'bg-transparent text-muted-foreground hover:bg-muted/70 hover:text-foreground'
             )}
             title={item.title}
             aria-label={item.title}
@@ -217,15 +200,12 @@ function NavDropdownItem({
             >
               {item.icon}
             </span>
-            {hasActiveChild && (
-              <span className="absolute right-2 top-2 size-1.5 rounded-full bg-primary" />
-            )}
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
           side="right"
-          sideOffset={12}
-          className="w-56 p-1.5 shadow-2xl border border-border bg-popover text-popover-foreground rounded-xl backdrop-blur-md animate-in fade-in-0 zoom-in-95 data-[side=right]:slide-in-from-left-2 duration-200"
+          sideOffset={10}
+          className="w-56 p-1.5 border border-border bg-popover text-popover-foreground rounded-xl shadow-md dark:shadow-none"
         >
           <DropdownMenuLabel className="px-2.5 py-2 text-xs font-medium flex items-center gap-2">
             <span className="size-4 text-primary shrink-0 [&_svg]:size-4">
@@ -252,14 +232,11 @@ function NavDropdownItem({
                     className={cn(
                       'flex items-center justify-between rounded-lg px-2.5 py-2 text-xs transition-colors duration-150',
                       isSubActive
-                        ? 'bg-primary/10 text-primary font-bold border border-primary/25 shadow-2xs'
+                        ? 'bg-primary/10 text-primary font-semibold border border-primary/20'
                         : 'text-muted-foreground hover:text-foreground'
                     )}
                   >
                     <span className="truncate">{sub.title}</span>
-                    {isSubActive && (
-                      <span className="size-1.5 rounded-full bg-primary" />
-                    )}
                   </Link>
                 </DropdownMenuItem>
               )
@@ -271,55 +248,43 @@ function NavDropdownItem({
   }
 
   return (
-    <div
-      className="flex flex-col w-full relative"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
+    <div className="flex flex-col w-full relative">
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
-          'group/btn relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-all duration-200 ease-out cursor-pointer active:scale-[0.98]',
+          'group/btn relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-[background-color,color,transform] duration-150 cursor-pointer active:translate-y-px',
           hasActiveChild
-            ? 'text-primary font-bold'
-            : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
+            ? 'text-primary font-semibold'
+            : 'text-muted-foreground hover:text-foreground hover:bg-muted/70'
         )}
       >
-        {isHovered && !isOpen && (
-          <motion.div
-            layoutId="sidebar-hover-indicator"
-            className="absolute inset-0 bg-muted/60 border border-border/40 rounded-xl -z-10"
-            transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-          />
-        )}
         <span
           className={cn(
-            'size-4 shrink-0 flex items-center justify-center [&_svg]:size-4 transition-transform duration-200 group-hover/btn:scale-110',
+            'size-4 shrink-0 flex items-center justify-center [&_svg]:size-4 transition-colors duration-150',
             hasActiveChild ? 'text-primary' : 'text-muted-foreground group-hover/btn:text-foreground'
           )}
         >
           {item.icon}
         </span>
-        <span className="flex-1 text-left truncate tracking-tight">{item.title}</span>
+        <span className="flex-1 text-left truncate">{item.title}</span>
         <ChevronRight
           className={cn(
-            'size-3.5 text-muted-foreground transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] shrink-0 ml-1',
+            'size-3.5 text-muted-foreground transition-transform duration-200 ease-out shrink-0 ml-1',
             isOpen && 'rotate-90 text-primary'
           )}
         />
       </button>
 
-      {/* Nested Sub-Menu with smooth CSS grid slide accordion animation */}
       {item.subItems && item.subItems.length > 0 && (
         <div
           className={cn(
-            'grid transition-[grid-template-rows,opacity] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)]',
+            'grid transition-[grid-template-rows,opacity] duration-200 ease-out',
             isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
           )}
         >
           <div className="overflow-hidden">
-            <div className="border-l border-border ml-5 pl-3 space-y-0.5 my-1">
+            <div className="border-l border-border ml-4 pl-3 space-y-0.5 my-1">
               {item.subItems.map(sub => {
                 const cleanSubUrl = sub.url.split('?')[0].split('#')[0]
                 const isSubActive =
@@ -332,18 +297,12 @@ function NavDropdownItem({
                     href={sub.url}
                     onClick={onNavigate}
                     className={cn(
-                      'flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-all duration-150 active:scale-[0.98]',
+                      'flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-[background-color,color] duration-150',
                       isSubActive
-                        ? 'text-primary font-bold bg-primary/10 border border-primary/20 shadow-2xs'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
+                        ? 'text-primary font-semibold bg-primary/10'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
                     )}
                   >
-                    <span
-                      className={cn(
-                        'size-1.5 rounded-full shrink-0 transition-all duration-150',
-                        isSubActive ? 'bg-primary ring-2 ring-primary/30' : 'bg-muted-foreground/40'
-                      )}
-                    />
                     <span className="truncate">{sub.title}</span>
                   </Link>
                 )
@@ -371,7 +330,6 @@ export function AppSidebar({
     [role, session?.user]
   )
 
-  // Flatten accessible items with section titles
   const flatItems = useMemo(() => {
     const list: {
       item: { title: string; url: string }
@@ -396,7 +354,6 @@ export function AppSidebar({
     return list
   }, [roleNavData])
 
-  // Longest-prefix matching for active item
   const activeMatch = useMemo(() => {
     if (!pathname) return null
     const matches = flatItems.filter(({ item }) => {
@@ -416,7 +373,6 @@ export function AppSidebar({
   const activeUrl = activeMatch?.item.url
   const activeSectionTitle = activeMatch?.sectionTitle
 
-  // Section dropdown collapse state (defaults all to open: true)
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({})
 
   useEffect(() => {
@@ -424,7 +380,6 @@ export function AppSidebar({
     setOpenSections(saved)
   }, [])
 
-  // Auto-expand section containing active item
   useEffect(() => {
     if (activeSectionTitle) {
       setOpenSections(prev => {
@@ -454,49 +409,49 @@ export function AppSidebar({
   }, [isMobile, toggleSidebar])
 
   return (
-    <TooltipProvider delayDuration={0}>
+    <TooltipProvider delayDuration={800}>
       <Sidebar
         collapsible="icon"
         {...props}
         className={cn(
-          'bg-sidebar border-r border-sidebar-border text-sidebar-foreground shadow-xs print:hidden transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]',
+          'bg-sidebar border-r border-sidebar-border text-sidebar-foreground print:hidden',
           className
         )}
       >
-        {/* Header: Artyx Digital Logo & Collapse Button */}
-        <SidebarHeader className="min-h-16 h-16 justify-center border-b border-sidebar-border px-3 group-data-[collapsible=icon]:px-2 bg-sidebar shrink-0 transition-colors">
+        {/* Header: Artyx Digital Cobalt Mark & Collapse Button */}
+        <SidebarHeader className="min-h-16 h-16 justify-center border-b border-sidebar-border px-3 group-data-[collapsible=icon]:px-2 bg-sidebar shrink-0">
           <div className="flex w-full items-center justify-between group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-1.5">
             <Link
               href="/"
               onClick={handleNavigate}
-              className="flex items-center gap-2.5 rounded-xl py-1 hover:opacity-90 transition-opacity focus-visible:outline-none min-w-0"
+              aria-label="Artyx Digital home"
+              className="flex items-center gap-2.5 rounded-lg py-1 transition-opacity duration-150 hover:opacity-90 min-w-0"
             >
-              <div className="size-9 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center p-1.5 shrink-0 overflow-hidden shadow-2xs">
+              <div className="size-9 rounded-lg border border-border bg-card flex items-center justify-center p-1.5 shrink-0 overflow-hidden">
                 <Image
-                  src="/artyx-icon.svg"
-                  alt="Artyx Digital Logo"
+                  src="/logo-mark.png"
+                  alt=""
                   width={28}
                   height={28}
-                  unoptimized
+                  priority
                   className="size-full object-contain"
                 />
               </div>
               <div
                 className={cn(
-                  'flex flex-col min-w-0 transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]',
+                  'flex flex-col min-w-0',
                   'group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:hidden'
                 )}
               >
-                <h1 className="text-[15px] font-extrabold tracking-tight text-foreground font-sans truncate leading-none">
+                <span className="text-[15px] font-semibold tracking-tight text-foreground font-sans truncate leading-tight">
                   Artyx Digital
-                </h1>
-                <p className="text-[9.5px] font-bold uppercase tracking-wider text-primary font-mono leading-tight mt-1">
-                  Agency · ERP
-                </p>
+                </span>
+                <span className="text-[11px] font-medium text-muted-foreground leading-tight mt-0.5">
+                  Agency ERP
+                </span>
               </div>
             </Link>
 
-            {/* Circular collapse toggle button */}
             <button
               type="button"
               onClick={e => {
@@ -504,13 +459,13 @@ export function AppSidebar({
                 e.stopPropagation()
                 toggleSidebar()
               }}
-              title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
-              aria-label={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
-              className="size-6.5 rounded-full bg-primary/10 hover:bg-primary active:scale-90 text-primary hover:text-primary-foreground border border-primary/25 flex items-center justify-center shadow-2xs transition-all duration-200 ease-out cursor-pointer shrink-0"
+              title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              className="size-7 rounded-lg bg-card hover:bg-muted text-muted-foreground hover:text-foreground border border-border flex items-center justify-center transition-[background-color,color,transform] duration-150 active:translate-y-px cursor-pointer shrink-0"
             >
               <ChevronsLeft
                 className={cn(
-                  'size-3.5 stroke-[2.5] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
+                  'size-3.5 transition-transform duration-200 ease-out',
                   isCollapsed ? 'rotate-180' : 'rotate-0'
                 )}
               />
@@ -518,8 +473,8 @@ export function AppSidebar({
           </div>
         </SidebarHeader>
 
-        {/* Content: Sections and Items with Smooth Accordion Transitions */}
-        <SidebarContent className="px-2 py-2 group-data-[collapsible=icon]:px-1 bg-sidebar">
+        {/* Content: Navigation Sections */}
+        <SidebarContent className="px-2 py-2.5 group-data-[collapsible=icon]:px-1 bg-sidebar">
           {roleNavData.map(section => {
             const isSectionOpen = openSections[section.title] ?? true
 
@@ -528,30 +483,28 @@ export function AppSidebar({
                 key={section.title}
                 className="p-0 group-data-[collapsible=icon]:p-0 my-1 first:mt-0 bg-sidebar"
               >
-                {/* Clickable Section Dropdown Header */}
-                <div className="group-data-[collapsible=icon]:hidden px-2 pt-2.5 pb-0.5">
+                <div className="group-data-[collapsible=icon]:hidden px-2 pt-2.5 pb-1">
                   <button
                     type="button"
                     onClick={() => toggleSection(section.title)}
-                    className="group/sec flex w-full items-center justify-between text-left rounded-lg py-1 px-1.5 transition-colors duration-200 hover:bg-muted/60 active:scale-[0.99] cursor-pointer select-none"
+                    className="group/sec flex w-full items-center justify-between text-left rounded-md py-1 px-1 transition-colors duration-150 hover:text-foreground cursor-pointer select-none"
                     aria-expanded={isSectionOpen}
                   >
-                    <span className="text-[11px] font-bold tracking-wider uppercase text-muted-foreground group-hover/sec:text-foreground truncate transition-colors">
+                    <span className="text-xs font-medium text-muted-foreground group-hover/sec:text-foreground truncate">
                       {section.title}
                     </span>
                     <ChevronDown
                       className={cn(
-                        'size-3.5 text-muted-foreground group-hover/sec:text-foreground transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] shrink-0 ml-1',
+                        'size-3.5 text-muted-foreground/75 group-hover/sec:text-foreground transition-transform duration-200 ease-out shrink-0 ml-1',
                         isSectionOpen ? 'rotate-0' : '-rotate-90'
                       )}
                     />
                   </button>
                 </div>
 
-                {/* Section Items with smooth CSS grid slide accordion animation */}
                 <div
                   className={cn(
-                    'grid transition-[grid-template-rows,opacity] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)]',
+                    'grid transition-[grid-template-rows,opacity] duration-200 ease-out',
                     isCollapsed || isSectionOpen
                       ? 'grid-rows-[1fr] opacity-100'
                       : 'grid-rows-[0fr] opacity-0 pointer-events-none'
@@ -601,36 +554,39 @@ export function AppSidebar({
           })}
         </SidebarContent>
 
-        {/* Footer: Artyx Digital Agency Suite */}
-        <SidebarFooter className="border-t border-sidebar-border p-3 group-data-[collapsible=icon]:p-2 bg-sidebar shrink-0 transition-colors">
-          <div className="rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-[11px] leading-tight text-muted-foreground group-data-[collapsible=icon]:hidden flex items-center justify-between transition-opacity duration-200">
-            <span className="font-medium text-muted-foreground">Artyx Office</span>
-            <span className="font-bold text-primary">
-              <a
-                href="https://www.artyx.digital"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:underline"
-              >
-                artyx.digital
-              </a>
-            </span>
+        {/* Footer: Quiet Brand Anchor */}
+        <SidebarFooter className="border-t border-sidebar-border p-3 group-data-[collapsible=icon]:p-2 bg-sidebar shrink-0">
+          <div className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs leading-tight text-muted-foreground group-data-[collapsible=icon]:hidden flex items-center justify-between">
+            <span className="font-medium text-foreground">Artyx Office</span>
+            <a
+              href="https://www.artyx.digital"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-primary hover:underline"
+            >
+              artyx.digital
+            </a>
           </div>
 
-          {/* Collapsed Mode Icon */}
           <div className="hidden items-center justify-center group-data-[collapsible=icon]:flex">
-            <Tooltip delayDuration={0}>
+            <Tooltip delayDuration={800}>
               <TooltipTrigger asChild>
-                <span className="flex size-8 items-center justify-center rounded-lg border border-lime/30 bg-[#121810] cursor-help">
-                  <span className="size-1.5 rounded-full bg-lime" />
+                <span className="flex size-8 items-center justify-center rounded-lg border border-border bg-card p-1.5">
+                  <Image
+                    src="/logo-mark.png"
+                    alt="Artyx Digital"
+                    width={20}
+                    height={20}
+                    className="size-full object-contain"
+                  />
                 </span>
               </TooltipTrigger>
               <TooltipContent
                 side="right"
-                sideOffset={14}
-                className="z-50 rounded-xl border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-medium text-white shadow-xl"
+                sideOffset={10}
+                className="z-50 rounded-lg border border-border bg-popover px-3 py-1.5 text-xs font-medium text-popover-foreground shadow-sm dark:shadow-none"
               >
-                Artyx Digital · Agency ERP
+                Artyx Digital ERP
               </TooltipContent>
             </Tooltip>
           </div>

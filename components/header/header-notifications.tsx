@@ -317,7 +317,7 @@ export function HeaderNotifications({
               Executive Alerts
             </h4>
             {unreadCount > 0 && (
-              <span className="rounded-full bg-[#3E7000]/15 dark:bg-[#7FFF00]/15 px-2 py-0.5 text-[11px] font-bold text-[#3E7000] dark:text-[#7FFF00]">
+              <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-primary tabular-nums">
                 {unreadCount} new
               </span>
             )}
@@ -428,9 +428,9 @@ export function HeaderNotifications({
         {pushMode === 'off' &&
           !isPushSubscribed &&
           pushPermission !== 'unsupported' && (
-          <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-b bg-[#3E7000]/8 dark:bg-[#7FFF00]/8">
+          <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-b bg-primary/8">
             <div className="flex items-center gap-2 min-w-0">
-              <BellRing className="size-3.5 text-[#3E7000] dark:text-[#7FFF00] shrink-0" />
+              <BellRing className="size-3.5 text-primary shrink-0" />
               <p className="text-[11px] text-foreground truncate">
                 {pushPermission === 'denied'
                   ? 'Browser push blocked in site settings'
@@ -442,7 +442,7 @@ export function HeaderNotifications({
                 type="button"
                 disabled={enablingPush}
                 onClick={handleQuickEnablePush}
-                className="shrink-0 rounded-lg bg-[#3E7000] hover:bg-[#346000] text-white dark:bg-[#7FFF00] dark:hover:bg-[#72e600] dark:text-black px-2.5 py-1 text-[10px] font-bold transition-colors cursor-pointer disabled:opacity-60"
+                className="shrink-0 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground px-2.5 py-1 text-xs font-semibold transition-colors duration-150 cursor-pointer disabled:opacity-55"
               >
                 {enablingPush ? 'Enabling…' : 'Enable Push'}
               </button>
@@ -470,7 +470,7 @@ export function HeaderNotifications({
               className={cn(
                 'rounded-lg px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer',
                 filter === tab.key
-                  ? 'bg-[#3E7000] text-white dark:bg-[#7FFF00] dark:text-black'
+                  ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground'
               )}
             >
@@ -515,7 +515,7 @@ export function HeaderNotifications({
                   }}
                   className={cn(
                     'flex items-start gap-3 p-3 transition-colors hover:bg-muted/60 cursor-pointer group relative',
-                    !n.isRead && 'bg-[#3E7000]/[0.04] dark:bg-[#7FFF00]/[0.04]'
+                    !n.isRead && 'bg-primary/[0.05]'
                   )}
                 >
                   {/* Unread indicator bar */}
@@ -647,7 +647,7 @@ export function HeaderNotifications({
           <Link
             href="/profile#notifications"
             onClick={() => setIsOpen(false)}
-            className="text-[11px] text-[#3E7000] dark:text-[#7FFF00] hover:underline font-bold"
+            className="text-xs text-primary hover:underline font-semibold"
           >
             Push & Alert Settings
           </Link>

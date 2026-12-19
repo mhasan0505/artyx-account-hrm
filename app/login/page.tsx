@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CheckCircle2, Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react'
+import { CheckCircle2, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { signIn } from 'next-auth/react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -14,7 +14,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
 const schema = z.object({
-  email: z.string().email('Enter a valid email'),
+  email: z.string().email('Enter a valid email address'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
 })
 
@@ -23,7 +23,7 @@ type FormValues = z.infer<typeof schema>
 function getLoginErrorMessage(errorCode: string | undefined) {
   switch (errorCode) {
     case 'CredentialsSignin':
-      return 'Invalid email or password'
+      return 'Invalid email or password.'
     case 'Configuration':
       return 'Authentication is not configured correctly. Check AUTH_SECRET and AUTH_URL.'
     case 'CallbackRouteError':
@@ -82,150 +82,159 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-background">
-      {/* Ambient Brand Lighting (Midnight Sapphire) */}
-      <div
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[400px] pointer-events-none opacity-40 dark:opacity-60 blur-3xl"
-        style={{
-          background:
-            'radial-gradient(circle at 50% 20%, oklch(0.62 0.19 255 / 0.35), oklch(0.25 0.08 255 / 0.15) 50%, transparent 80%)',
-        }}
-        aria-hidden="true"
-      />
-      <div
-        className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full pointer-events-none opacity-20 dark:opacity-30 blur-3xl bg-primary/20"
-        aria-hidden="true"
-      />
+    <main className="min-h-dvh flex items-center justify-center p-4 sm:p-6 bg-background">
+      <div className="w-full max-w-[400px] overflow-hidden rounded-xl border border-border bg-card shadow-sm dark:shadow-none">
+        {/* Crisp Cobalt Brand Hairline */}
+        <div className="h-[3px] w-full bg-primary" aria-hidden="true" />
 
-      <div className="w-full max-w-sm rounded-2xl border border-border/70 bg-card/90 backdrop-blur-xl shadow-2xl p-8 space-y-6 relative z-10 animate-in fade-in zoom-in-95 duration-300">
-        {/* Logo & Brand Presentation */}
-        <div className="flex flex-col items-center gap-2.5 text-center">
-          <div className="relative group">
-            <div className="size-16 rounded-2xl border border-primary/20 bg-background/95 shadow-md flex items-center justify-center overflow-hidden ring-4 ring-primary/10 transition-all duration-300 group-hover:scale-105 p-2">
-              <Image
-                src="/artyx-logo.webp"
-                alt="Artyx Digital logo"
-                width={56}
-                height={56}
-                priority
-                unoptimized
-                style={{ width: 'auto', height: 'auto' }}
-                className="object-contain"
-              />
+        <div className="p-6 sm:p-8 space-y-6">
+          {/* Left-Aligned Architectural Brand Lockup */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="size-11 rounded-lg border border-border bg-background flex items-center justify-center p-2 shrink-0">
+                <Image
+                  src="/logo-mark.png"
+                  alt=""
+                  width={36}
+                  height={36}
+                  priority
+                  className="size-full object-contain"
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="text-base font-semibold tracking-tight text-foreground leading-tight">
+                  Artyx Digital
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Agency Operations &amp; Financial ERP
+                </p>
+              </div>
             </div>
-            <div className="absolute -bottom-1 -right-1 size-5 rounded-full bg-lime text-black flex items-center justify-center shadow-xs">
-              <ShieldCheck className="size-3" />
+
+            <div className="border-t border-border pt-4">
+              <h1 className="text-xl font-semibold tracking-tight text-foreground">
+                Sign in to your workspace
+              </h1>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Use your Artyx Digital work email and password.
+              </p>
             </div>
           </div>
 
-          <div className="space-y-1">
-            <h1 className="text-xl font-bold tracking-tight text-foreground">
-              Artyx Digital
-            </h1>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+            {resetSuccess && (
+              <div
+                role="status"
+                className="p-3 rounded-lg bg-success/10 border border-success/25 text-xs text-success flex items-center gap-2 font-medium"
+              >
+                <CheckCircle2 className="size-4 shrink-0" />
+                <span>Password reset complete. Sign in with your new password.</span>
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="email" className="text-xs font-medium text-foreground">
+                Email address
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="admin@artyxdigital.com"
+                autoComplete="email"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                aria-invalid={errors.email ? 'true' : undefined}
+                aria-describedby={errors.email ? 'email-error' : undefined}
+                className="h-10 bg-background text-sm"
+                {...register('email')}
+              />
+              <p
+                id="email-error"
+                className="min-h-[1lh] text-xs text-destructive font-medium"
+              >
+                {errors.email?.message ?? ''}
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password" className="text-xs font-medium text-foreground">
+                  Password
+                </Label>
+                <Link
+                  href="/forgot-password"
+                  className="text-xs font-medium text-primary hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                  autoCorrect="off"
+                  aria-invalid={errors.password ? 'true' : undefined}
+                  aria-describedby={errors.password ? 'password-error' : undefined}
+                  className="pr-10 h-10 bg-background text-sm"
+                  {...register('password')}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(prev => !prev)}
+                  className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground transition-colors duration-150 cursor-pointer"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? (
+                    <EyeOff className="size-4" />
+                  ) : (
+                    <Eye className="size-4" />
+                  )}
+                </button>
+              </div>
+              <p
+                id="password-error"
+                className="min-h-[1lh] text-xs text-destructive font-medium"
+              >
+                {errors.password?.message ?? ''}
+              </p>
+            </div>
+
+            {error && (
+              <div
+                role="alert"
+                className="p-3 rounded-lg bg-destructive/10 border border-destructive/25 text-xs text-destructive font-medium"
+              >
+                {error}
+              </div>
+            )}
+
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full text-sm font-semibold"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  <span>Signing in…</span>
+                </>
+              ) : (
+                'Sign in'
+              )}
+            </Button>
+          </form>
+
+          <div className="pt-4 border-t border-border">
             <p className="text-xs text-muted-foreground">
-              Agency Operations & Financial Accounting ERP
+              Authorized Artyx Digital personnel only.
             </p>
           </div>
         </div>
-
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          {resetSuccess && (
-            <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-700 dark:text-emerald-400 flex items-center gap-2 font-medium animate-in fade-in">
-              <CheckCircle2 className="size-4 shrink-0" />
-              <span>Password reset successfully. Sign in with your new password.</span>
-            </div>
-          )}
-
-          <div className="space-y-1.5">
-            <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Email Address
-            </Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="admin@artyxdigital.com"
-              autoComplete="email"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              className="h-11 bg-muted/30 focus-visible:ring-primary text-sm shadow-xs"
-              {...register('email')}
-            />
-            {errors.email && (
-              <p className="text-xs text-destructive font-medium">{errors.email.message}</p>
-            )}
-          </div>
-
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="password" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Password
-              </Label>
-              <Link
-                href="/forgot-password"
-                className="text-xs font-semibold text-primary hover:underline"
-              >
-                Forgot password?
-              </Link>
-            </div>
-            <div className="relative">
-              <Input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="••••••••"
-                autoComplete="current-password"
-                autoCorrect="off"
-                className="pr-10 h-11 bg-muted/30 focus-visible:ring-primary text-sm shadow-xs font-mono"
-                {...register('password')}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(prev => !prev)}
-                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? (
-                  <EyeOff className="size-4" />
-                ) : (
-                  <Eye className="size-4" />
-                )}
-              </button>
-            </div>
-            {errors.password && (
-              <p className="text-xs text-destructive font-medium">
-                {errors.password.message}
-              </p>
-            )}
-          </div>
-
-          {error && (
-            <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-xs text-destructive text-center font-medium animate-in fade-in">
-              {error}
-            </div>
-          )}
-
-          <Button
-            type="submit"
-            className="w-full h-11 text-sm font-semibold pressable shadow-md"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="mr-2 size-4 animate-spin" />
-                Signing in…
-              </>
-            ) : (
-              'Sign In to Terminal'
-            )}
-          </Button>
-        </form>
-
-        <div className="pt-2 text-center border-t border-border/40">
-          <p className="text-[11px] text-muted-foreground font-mono">
-            Authorized Personnel Only • Secure Access
-          </p>
-        </div>
       </div>
-    </div>
+    </main>
   )
 }

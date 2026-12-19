@@ -33,8 +33,8 @@ self.addEventListener('push', (event) => {
 
   const options = {
     body: payload.body || '',
-    icon: payload.icon || '/artyx-logo.png',
-    badge: payload.badge || '/artyx-logo.png',
+    icon: payload.icon || '/logo-mark.png',
+    badge: payload.badge || '/logo-mark.png',
     tag,
     renotify: true,
     silent: false,

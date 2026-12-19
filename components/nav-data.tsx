@@ -10,27 +10,25 @@ import {
   Clock,
   Coins,
   CreditCard,
-  FileText,
   History,
   KeyRound,
   Landmark,
   LayoutDashboard,
+  ListChecks,
   Lock,
-  PiggyBank,
+  MessageSquare,
   PieChart,
+  PiggyBank,
   Receipt,
   Scale,
   Settings,
   ShieldAlert,
   SlidersHorizontal,
   TrendingUp,
-  UserCheck,
   UserCog,
   Users,
   UsersRound,
   Wallet,
-  ListChecks,
-  MessageSquare,
 } from 'lucide-react'
 import * as React from 'react'
 
@@ -62,7 +60,7 @@ export const navData: NavSection[] = [
     items: [
       {
         title: 'Dashboard',
-        icon: <LayoutDashboard className="size-4 shrink-0 text-lime-400" />,
+        icon: <LayoutDashboard className="size-4 shrink-0" />,
         url: '/',
       },
     ],
@@ -73,33 +71,33 @@ export const navData: NavSection[] = [
     items: [
       {
         title: 'All Clients',
-        icon: <UsersRound className="size-4 shrink-0 text-sky-400" />,
+        icon: <UsersRound className="size-4 shrink-0" />,
         url: '/clients',
       },
       {
         title: 'Projects & Contracts',
-        icon: <Briefcase className="size-4 shrink-0 text-cyan-400" />,
+        icon: <Briefcase className="size-4 shrink-0" />,
         url: '/projects',
       },
       {
         title: 'My Tasks',
-        icon: <ListChecks className="size-4 shrink-0 text-violet-400" />,
+        icon: <ListChecks className="size-4 shrink-0" />,
         url: '/projects/my-tasks',
       },
       {
         title: 'Team Chat',
-        icon: <MessageSquare className="size-4 shrink-0 text-emerald-400" />,
+        icon: <MessageSquare className="size-4 shrink-0" />,
         url: '/team/chat',
         isPrimary: true,
       },
       {
         title: 'Monthly Retainers',
-        icon: <CalendarCheck className="size-4 shrink-0 text-emerald-400" />,
+        icon: <CalendarCheck className="size-4 shrink-0" />,
         url: '/clients/retainers',
       },
       {
         title: 'Credentials Vault',
-        icon: <KeyRound className="size-4 shrink-0 text-amber-400" />,
+        icon: <KeyRound className="size-4 shrink-0" />,
         url: '/clients/credentials',
       },
     ],
@@ -110,12 +108,12 @@ export const navData: NavSection[] = [
     items: [
       {
         title: 'Service Invoices',
-        icon: <Receipt className="size-4 shrink-0 text-emerald-400" />,
+        icon: <Receipt className="size-4 shrink-0" />,
         url: '/invoices',
       },
       {
         title: 'Accounts Receivable',
-        icon: <TrendingUp className="size-4 shrink-0 text-teal-400" />,
+        icon: <TrendingUp className="size-4 shrink-0" />,
         url: '/accounts-receivable',
       },
     ],
@@ -126,12 +124,12 @@ export const navData: NavSection[] = [
     items: [
       {
         title: 'Agency Expenses',
-        icon: <PiggyBank className="size-4 shrink-0 text-rose-400" />,
+        icon: <PiggyBank className="size-4 shrink-0" />,
         url: '/expenses',
       },
       {
         title: 'Accounts Payable',
-        icon: <CreditCard className="size-4 shrink-0 text-orange-400" />,
+        icon: <CreditCard className="size-4 shrink-0" />,
         url: '/accounts-payable',
       },
     ],
@@ -142,57 +140,57 @@ export const navData: NavSection[] = [
     items: [
       {
         title: 'Profit & Loss (P&L)',
-        icon: <PieChart className="size-4 shrink-0 text-lime-400" />,
+        icon: <PieChart className="size-4 shrink-0" />,
         url: '/finances/profit-loss',
       },
       {
         title: 'Project Margins',
-        icon: <BarChart2 className="size-4 shrink-0 text-cyan-400" />,
+        icon: <BarChart2 className="size-4 shrink-0" />,
         url: '/finances/project-profitability',
       },
       {
         title: 'Revenue Recognition',
-        icon: <CalendarCheck className="size-4 shrink-0 text-emerald-400" />,
+        icon: <CalendarCheck className="size-4 shrink-0" />,
         url: '/finances/revenue-recognition',
       },
       {
         title: '13-Week Cash & Runway',
-        icon: <TrendingUp className="size-4 shrink-0 text-lime-400" />,
+        icon: <TrendingUp className="size-4 shrink-0" />,
         url: '/finances/cashflow-runway',
       },
       {
         title: 'Guardrail Alerts',
-        icon: <ShieldAlert className="size-4 shrink-0 text-amber-400" />,
+        icon: <ShieldAlert className="size-4 shrink-0" />,
         url: '/finances/guardrails',
       },
       {
         title: 'Goal Builder & Pods',
-        icon: <SlidersHorizontal className="size-4 shrink-0 text-sky-400" />,
+        icon: <SlidersHorizontal className="size-4 shrink-0" />,
         url: '/finances/goals',
       },
       {
         title: 'Pipeline & Cohorts',
-        icon: <BarChart2 className="size-4 shrink-0 text-violet-400" />,
+        icon: <BarChart2 className="size-4 shrink-0" />,
         url: '/finances/growth',
       },
       {
         title: 'Valuation & Exit',
-        icon: <Scale className="size-4 shrink-0 text-lime-400" />,
+        icon: <Scale className="size-4 shrink-0" />,
         url: '/finances/valuation',
       },
       {
         title: 'Bank & MFS Accounts',
-        icon: <Banknote className="size-4 shrink-0 text-indigo-400" />,
+        icon: <Banknote className="size-4 shrink-0" />,
         url: '/finances/banks',
       },
       {
         title: 'Bank Transfers',
-        icon: <ArrowRightLeft className="size-4 shrink-0 text-blue-400" />,
+        icon: <ArrowRightLeft className="size-4 shrink-0" />,
         url: '/finances/transfers',
       },
       {
         title: 'General Ledger',
-        icon: <History className="size-4 shrink-0 text-slate-400" />,
+        icon: <History className="size-4 shrink-0" />,
         url: '/ledger/transactions',
       },
     ],
@@ -203,37 +201,37 @@ export const navData: NavSection[] = [
     items: [
       {
         title: 'Partners & Equity',
-        icon: <Scale className="size-4 shrink-0 text-yellow-400" />,
+        icon: <Scale className="size-4 shrink-0" />,
         url: '/equity',
       },
       {
         title: 'Shareholders & Investors',
-        icon: <Building2 className="size-4 shrink-0 text-lime-400" />,
+        icon: <Building2 className="size-4 shrink-0" />,
         url: '/equity/investors',
       },
       {
         title: 'Profit Share Distributions',
-        icon: <Coins className="size-4 shrink-0 text-amber-400" />,
+        icon: <Coins className="size-4 shrink-0" />,
         url: '/equity/distributions',
       },
       {
         title: 'Owner Drawings',
-        icon: <CreditCard className="size-4 shrink-0 text-orange-400" />,
+        icon: <CreditCard className="size-4 shrink-0" />,
         url: '/equity/drawings',
       },
       {
         title: 'CEO Money Management',
-        icon: <Wallet className="size-4 shrink-0 text-emerald-400" />,
+        icon: <Wallet className="size-4 shrink-0" />,
         url: '/money-management',
       },
       {
         title: 'CEO Credential Vault',
-        icon: <Lock className="size-4 shrink-0 text-amber-400" />,
+        icon: <Lock className="size-4 shrink-0" />,
         url: '/vault',
       },
       {
         title: 'Executive Tasks',
-        icon: <CheckSquare className="size-4 shrink-0 text-sky-400" />,
+        icon: <CheckSquare className="size-4 shrink-0" />,
         url: '/executive-tasks',
       },
     ],
@@ -244,27 +242,27 @@ export const navData: NavSection[] = [
     items: [
       {
         title: 'Team Directory',
-        icon: <Users className="size-4 shrink-0 text-violet-400" />,
+        icon: <Users className="size-4 shrink-0" />,
         url: '/hr/employees',
       },
       {
         title: 'Attendance & Remote Log',
-        icon: <Clock className="size-4 shrink-0 text-purple-400" />,
+        icon: <Clock className="size-4 shrink-0" />,
         url: '/hr/attendance',
       },
       {
         title: 'Leave Requests',
-        icon: <CheckSquare className="size-4 shrink-0 text-emerald-400" />,
+        icon: <CheckSquare className="size-4 shrink-0" />,
         url: '/hr/leaves',
       },
       {
         title: 'Monthly Payroll',
-        icon: <Banknote className="size-4 shrink-0 text-teal-400" />,
+        icon: <Banknote className="size-4 shrink-0" />,
         url: '/hr/payroll',
       },
       {
         title: 'Salary Advances',
-        icon: <Coins className="size-4 shrink-0 text-amber-400" />,
+        icon: <Coins className="size-4 shrink-0" />,
         url: '/hr/advances',
       },
     ],
@@ -275,27 +273,27 @@ export const navData: NavSection[] = [
     items: [
       {
         title: 'Agency Settings',
-        icon: <Settings className="size-4 shrink-0 text-slate-400" />,
+        icon: <Settings className="size-4 shrink-0" />,
         url: '/settings',
       },
       {
         title: 'Departments & Roles',
-        icon: <Briefcase className="size-4 shrink-0 text-sky-400" />,
+        icon: <Briefcase className="size-4 shrink-0" />,
         url: '/master-setup/departments',
       },
       {
         title: 'Chart of Accounts',
-        icon: <Landmark className="size-4 shrink-0 text-indigo-400" />,
+        icon: <Landmark className="size-4 shrink-0" />,
         url: '/master-setup/chart-of-accounts',
       },
       {
         title: 'Users & Roles',
-        icon: <UserCog className="size-4 shrink-0 text-blue-400" />,
+        icon: <UserCog className="size-4 shrink-0" />,
         url: '/users',
       },
       {
         title: 'Audit Logs',
-        icon: <ShieldAlert className="size-4 shrink-0 text-rose-400" />,
+        icon: <ShieldAlert className="size-4 shrink-0" />,
         url: '/reports/audit',
       },
     ],

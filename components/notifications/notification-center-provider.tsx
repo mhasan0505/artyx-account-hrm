@@ -87,10 +87,10 @@ export function getCategoryVisuals(
     case 'EXECUTIVE_TASK':
       return {
         icon: CheckSquare,
-        accentBar: 'bg-[#3E7000] dark:bg-[#7FFF00]',
+        accentBar: 'bg-primary',
         iconBg:
-          'bg-[#3E7000]/15 text-[#3E7000] dark:bg-[#7FFF00]/15 dark:text-[#7FFF00] border-[#3E7000]/25 dark:border-[#7FFF00]/25',
-        pill: 'bg-[#3E7000]/12 text-[#3E7000] dark:bg-[#7FFF00]/15 dark:text-[#7FFF00]',
+          'bg-primary/12 text-primary border-primary/25',
+        pill: 'bg-primary/12 text-primary',
         label: 'Executive Task',
       }
     case 'CHAT':
@@ -331,7 +331,7 @@ function NotificationPopupCard({
           <button
             type="button"
             onClick={() => onOpen(notification)}
-            className="inline-flex items-center gap-1 text-[11px] font-bold text-[#3E7000] dark:text-[#7FFF00] hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline cursor-pointer"
           >
             <span>
               {notification.category === 'CHAT' ? 'Open Chat' : 'View Details'}
@@ -904,10 +904,10 @@ export function NotificationCenterProvider() {
                   : { opacity: 0, y: 12, scale: 0.96 }
               }
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="pointer-events-auto w-[330px] sm:w-[360px] rounded-2xl border border-[#3E7000]/30 dark:border-[#7FFF00]/30 bg-card/95 backdrop-blur-xl p-3.5 shadow-2xl"
+              className="pointer-events-auto w-[330px] sm:w-[360px] rounded-xl border border-primary/30 bg-card p-3.5 shadow-lg dark:shadow-none"
             >
               <div className="flex items-start gap-2.5">
-                <div className="size-8 rounded-xl bg-[#3E7000]/15 dark:bg-[#7FFF00]/15 text-[#3E7000] dark:text-[#7FFF00] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="size-8 rounded-lg bg-primary/12 text-primary flex items-center justify-center shrink-0 mt-0.5">
                   <BellRing className="size-4" />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -933,7 +933,7 @@ export function NotificationCenterProvider() {
                       type="button"
                       disabled={enablingPush}
                       onClick={handleEnableBrowserPush}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#3E7000] hover:bg-[#346000] text-white dark:bg-[#7FFF00] dark:hover:bg-[#72e600] dark:text-black px-3 py-1.5 text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground px-3 py-1.5 text-xs font-semibold transition-colors duration-150 cursor-pointer disabled:opacity-55"
                     >
                       <Bell className="size-3" />
                       <span>

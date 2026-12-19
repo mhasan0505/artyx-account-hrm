@@ -1,0 +1,50 @@
+/* Hallmark · base layer · Floor invariants for app screens */
+
+html,
+body {
+  overflow-x: clip;
+  width: 100%;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  scrollbar-color: var(--color-rule-2) transparent;
+}
+
+::selection {
+  background-color: var(--color-accent-soft);
+  color: var(--color-ink);
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  caret-color: var(--color-accent);
+}
+
+h1,
+h2,
+h3 {
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Instant keyboard focus ring — Floor 6 (Gate 15, 26a) */
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  transition: none;
+}
+
+:where(input, select, textarea):focus-visible {
+  outline-offset: -2px;
+}
+
+/* Dark mode optical weight step-down for light-on-dark readability */
+.dark body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

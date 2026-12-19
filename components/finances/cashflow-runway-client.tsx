@@ -218,11 +218,11 @@ export function CashFlowRunwayClient({ data }: { data: CashFlowPageData }) {
     }
   }
 
-  const primaryStroke = isDark ? '#7FFF00' : '#3E7000'
-  const baselineStroke = isDark ? 'rgba(232, 237, 228, 0.35)' : 'rgba(13, 20, 10, 0.32)'
-  const inflowFill = isDark ? 'rgba(127, 255, 0, 0.22)' : 'rgba(62, 112, 0, 0.22)'
-  const outflowFill = isDark ? 'rgba(251, 113, 133, 0.26)' : 'rgba(225, 29, 72, 0.22)'
-  const axisColor = isDark ? '#7D8779' : '#64748B'
+  const primaryStroke = isDark ? '#5297FC' : '#144BE2'
+  const baselineStroke = isDark ? 'rgba(234, 237, 242, 0.35)' : 'rgba(12, 17, 24, 0.32)'
+  const inflowFill = isDark ? 'rgba(82, 151, 252, 0.24)' : 'rgba(20, 75, 226, 0.22)'
+  const outflowFill = isDark ? 'rgba(234, 85, 85, 0.26)' : 'rgba(201, 13, 35, 0.22)'
+  const axisColor = isDark ? '#949AA4' : '#525760'
 
   return (
     <div className="mx-auto w-full max-w-[1440px] space-y-6 px-2 py-2 sm:px-5 sm:py-4 lg:px-6">
