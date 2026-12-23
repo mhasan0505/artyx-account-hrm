@@ -81,6 +81,14 @@ export default async function DashboardPage() {
     prisma.agencyClient.findMany({
       orderBy: { createdAt: 'desc' },
       take: 4,
+      select: {
+        id: true,
+        companyName: true,
+        clientCode: true,
+        contactPerson: true,
+        clientType: true,
+        outstandingBalance: true,
+      },
     }),
     prisma.agencyProject.findMany({
       where: { status: { in: ['IN_PROGRESS', 'PLANNING', 'REVIEW'] } },
